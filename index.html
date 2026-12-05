@@ -17,6 +17,9 @@ h1{margin:0;font-size:22px;background:linear-gradient(90deg,#4fc3f7,#00e676);-we
 .chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:5px}
 .chips .chip{margin-top:0}
 .chip.exp{background:rgba(255,213,79,.15);border-color:var(--y);color:var(--y)}
+.chip.open{background:rgba(0,230,118,.15);border-color:var(--g);color:var(--g)}
+.chip.closed{background:rgba(255,23,68,.12);border-color:var(--r);color:#ff8a9b}
+#warn{display:none;margin:10px 14px 0;padding:8px 14px;border-radius:8px;background:rgba(255,23,68,.18);border:1px solid var(--r);color:#fff;font-weight:600;text-align:center}
 .times{text-align:right;font-size:12px;line-height:1.7;color:var(--mut)}
 .times b{color:#fff}.times .new b{color:var(--g)}.times .old b{color:var(--y)}
 @media(max-width:800px){header{grid-template-columns:1fr}.times,.hl{text-align:center}}
@@ -57,7 +60,7 @@ td.ce i{right:0;background:var(--g)}td.pe i{left:0;background:var(--r)}
 <body>
 <header>
   <div class="hl"><div id="clkD">--</div><div id="clkT">--:--:--</div></div>
-  <div class="hc"><h1>NIFTY Option Chain Dashboard</h1><div class="chips"><div class="chip" id="status">Loading...</div><div class="chip exp" id="expiry">Expiry: --</div></div></div>
+  <div class="hc"><h1>NIFTY Option Chain Dashboard</h1><div class="chips"><div class="chip" id="status">Loading...</div><div class="chip exp" id="expiry">Expiry: --</div><div class="chip closed" id="mkt">Market --</div></div></div>
   <div class="times">
     Data Time: <b id="tData">--</b><br>
     <span class="old">Last Update: <b id="tLast">--</b></span><br>
@@ -65,6 +68,7 @@ td.ce i{right:0;background:var(--g)}td.pe i{left:0;background:var(--r)}
   </div>
 </header>
 
+<div id="warn"></div>
 <main>
   <div class="cards">
     <div class="card"><small>Spot (approx)</small><div id="cSpot" style="color:var(--b)">--</div></div>
@@ -113,7 +117,7 @@ td.ce i{right:0;background:var(--g)}td.pe i{left:0;background:var(--r)}
   <div class="panel">
     <h2><span>PCR History (har naye data pe save)</span>
       <span class="tools">Date: <select id="dsel" onchange="selDate=this.value;renderHist()"></select>
-        <button onclick="dl()">Download CSV</button><button onclick="clr()">Clear</button></span></h2>
+        <button onclick="dl()">Download CSV</button></span></h2>
     <div class="wrap"><table id="hist" class="hist"></table></div>
     <div class="note" id="hnote"></div>
   </div>
@@ -121,8 +125,8 @@ td.ce i{right:0;background:var(--g)}td.pe i{left:0;background:var(--r)}
 
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbxLwtapw_RD4T4KQfdLRI3mL2Qq7vopscHbttW3r7vxM7yGwVZoCC0pi4zIS4daNG74zw/exec";
-const REFRESH_MS = 30000, KEY = "oc_hist_v1";
-let D = null, lastHash = null, prevChange = "--", curChange = "--", selDate = null;
+const REFRESH_MS = 30000, STALE_MIN = 10;
+let D = null, lastChanged = null, selDate = null;
 
 const $ = id => document.getElementById(id);
 const num = s => parseFloat(String(s).replace(/,/g, "").split(/\s/)[0]);
@@ -273,18 +277,15 @@ function render() {
 }
 
 // ---- History ----
-const getH = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } };
-const setH = a => { try { localStorage.setItem(KEY, JSON.stringify(a.slice(-3000))); } catch (e) {} };
-
-function saveHist(hs, now) {
-  const arr = getH();
-  if (arr.length && arr[arr.length - 1].h === hs) return;
-  const { list, spot, atm, t } = D;
-  const ar = list.find(r => r.k === atm) || {};
-  arr.push({ h: hs, d: now.d, t: now.t, spot, atm, ceOI: t.ceOI, peOI: t.peOI, pcr: ratio(t.peOI, t.ceOI),
-    ceOC: t.ceOC, peOC: t.peOC, cpcr: ratio(t.peOC, t.ceOC),
-    apcr: ratio(ar.peOI, ar.ceOI), acpcr: ratio(ar.peOC, ar.ceOC), aCeV: ar.ceV, aPeV: ar.peV });
-  setH(arr);
+let HIST = [];
+const getH = () => HIST;
+async function fetchHist() {
+  try {
+    const r = await fetch(API_URL + "?hist=1");
+    const j = await r.json();
+    HIST = j.hist || [];
+    renderHist();
+  } catch (e) { $("hnote").textContent = "History load nahi hui: " + e.message; }
 }
 
 function renderHist() {
@@ -301,9 +302,12 @@ function renderHist() {
     <td>${fmt(r.aCeV)}</td><td>${fmt(r.aPeV)}</td><td class="${pc(r.apcr)}">${f2(r.apcr)}</td><td class="${pc(r.acpcr)}">${f2(r.acpcr)}</td></tr>`;
   });
   $("hist").innerHTML = h;
-  $("hnote").textContent = "Records: " + a.length + " | History isi browser/device mein save hoti hai (page khula ho tab). ATM PCR = current ATM strike ka PE OI / CE OI.";
+  $("hnote").textContent = "Records: " + a.length + " | History Google Sheet ke 'history' tab se aati hai (page band ho tab bhi save hoti hai). ATM PCR = current ATM strike ka PE OI / CE OI.";
   $("trendInfo").textContent = selDate === "ALL" ? "All days" : selDate;
   lineChart($("line"), a);
+  const L = getH(), n = L.length;
+  $("tNew").textContent = n ? L[n - 1].d + " " + L[n - 1].t : "--";
+  $("tLast").textContent = n > 1 ? L[n - 2].d + " " + L[n - 2].t : "--";
 }
 
 function dl() {
@@ -314,7 +318,6 @@ function dl() {
   l.href = URL.createObjectURL(new Blob([c], { type: "text/csv" }));
   l.download = "pcr_history.csv"; l.click();
 }
-function clr() { if (confirm("Saari history delete karni hai?")) { setH([]); renderHist(); } }
 
 // ---- Expiry (Apps Script wala same logic) ----
 function expiryText(fromSheet) {
@@ -341,25 +344,27 @@ async function load() {
     if (!list.length) { $("status").textContent = "Valid rows nahi mili."; return; }
     const c = calc(list);
     D = { list, spot: c.spot, atm: c.atm, t: c.t, sup: c.sup, res: c.res };
-    const hs = String(hash(JSON.stringify(j.rows))), now = nowIST();
-    if (hs !== lastHash) {
-      const arr = getH(), la = arr[arr.length - 1], ns = now.d + " " + now.t;
-      if (lastHash === null) {
-        if (la && la.h === hs) { curChange = la.d + " " + la.t; const pa = arr[arr.length - 2]; prevChange = pa ? pa.d + " " + pa.t : "--"; }
-        else { prevChange = la ? la.d + " " + la.t : "--"; curChange = ns; }
-      } else { prevChange = curChange; curChange = ns; }
-      lastHash = hs; saveHist(hs, now); renderHist();
-    }
+    const now = nowIST();
+    if (j.changedAt && j.changedAt !== lastChanged) { lastChanged = j.changedAt; fetchHist(); }
     $("expiry").textContent = expiryText(j.expiry);
     $("tData").textContent = j.updated;
-    $("tLast").textContent = prevChange;
-    $("tNew").textContent = curChange;
+    const ist = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" }));
+    const mins = ist.getHours() * 60 + ist.getMinutes(), wd = ist.getDay();
+    const open = wd >= 1 && wd <= 5 && mins >= 555 && mins <= 930;
+    $("mkt").textContent = open ? "Market OPEN" : "Market CLOSED";
+    $("mkt").className = "chip " + (open ? "open" : "closed");
+    const wn = $("warn"), age = j.changedAt ? (Date.now() - j.changedAt) / 60000 : null;
+    if (open && age !== null && age > STALE_MIN) {
+      wn.style.display = "block";
+      wn.textContent = "\u26A0 Data stale: " + Math.round(age) + " min se naya data nahi aaya (Moneycontrol/trigger check karo, ya aaj holiday ho sakta hai).";
+    } else wn.style.display = "none";
     $("status").textContent = "Checked: " + now.d + " " + now.t + "  |  auto-refresh 30s";
     render();
   } catch (e) { $("status").textContent = "Error: " + e.message; }
 }
 renderHist();
 load();
+fetchHist();
 setInterval(load, REFRESH_MS);
 </script>
 </body>
