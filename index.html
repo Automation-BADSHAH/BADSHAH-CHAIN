@@ -4,6 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NIFTY Option Chain Dashboard</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b0f17">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Option Chain">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <style>
 :root{--bg:#0b0f17;--card:#121826;--line:#243049;--tx:#e6ebf5;--mut:#9fc4ff;--g:#00e676;--r:#ff1744;--y:#ffd54f;--b:#4fc3f7}
 *{box-sizing:border-box}
@@ -54,6 +61,12 @@ td.ce i{right:0;background:var(--g)}td.pe i{left:0;background:var(--r)}
 .hist td:nth-child(2),.hist td:nth-child(3){color:#fff;font-weight:700;text-align:center}
 .hist tr:nth-child(even) td{background:#151d30}
 .hist td.atmc{color:var(--y);font-weight:700}
+.srr{position:relative;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;margin:4px 0;border-radius:6px;background:#18223a;overflow:hidden}
+.srr i{position:absolute;left:0;top:0;bottom:0;opacity:.22}
+.srr span{position:relative}
+.srr .rk{font-size:11px;font-weight:700;color:#000;border-radius:4px;padding:1px 6px}
+.srr .st{font-size:16px;font-weight:700;color:var(--y)}
+.shift{margin-top:6px;padding:6px 10px;border-radius:6px;background:#1b2438;font-size:12px;line-height:1.6}
 .note{color:var(--mut);font-size:11px;margin-top:5px}
 </style>
 </head>
@@ -83,6 +96,8 @@ td.ce i{right:0;background:var(--g)}td.pe i{left:0;background:var(--r)}
     <div class="card"><small>Resistance (Max CE OI)</small><div class="r" id="cRes">--</div></div>
     <div class="card"><small>Sentiment (PCR)</small><div id="cSent">--</div></div>
   </div>
+
+  <div class="grid2" id="sr"></div>
 
   <div class="grid2">
     <div class="panel"><h2>Total OI</h2><div id="ch1"></div>
@@ -172,7 +187,8 @@ function calc(list) {
       if (df < best) { best = df; atm = r.k; spot = r.k + r.ceL - r.peL; }
     }
   });
-  return { t, spot, atm, sup, res };
+  const top = k => list.slice().sort((a, b) => b[k] - a[k]).slice(0, 3);
+  return { t, spot, atm, sup, res, sup3: top("peOI"), res3: top("ceOI") };
 }
 
 // ---- 3D total bars ----
@@ -237,6 +253,37 @@ function lineChart(el, arr) {
   el.innerHTML = s + "</svg>";
 }
 
+function shiftInfo(key, cur) {
+  const H = getH().filter(r => ok(r[key]));
+  if (!H.length) return null;
+  const today = nowIST().d;
+  const day = H.some(r => r.d === today) ? today : H[H.length - 1].d;
+  const seq = H.filter(r => r.d === day).map(r => ({ t: r.t, v: r[key] }));
+  if (day === today && ok(cur) && seq[seq.length - 1].v !== cur) seq.push({ t: nowIST().t, v: cur });
+  let n = 0, last = null;
+  for (let i = 1; i < seq.length; i++) if (seq[i].v !== seq[i - 1].v) { n++; last = { t: seq[i].t, from: seq[i - 1].v, to: seq[i].v }; }
+  return { first: seq[0].v, now: seq[seq.length - 1].v, n, last, day };
+}
+
+function renderSR() {
+  if (!D) return;
+  const box = (title, color, arr, key, ckey, pre, hk, cur) => {
+    const mx = Math.max(...arr.map(r => r[key]), 1);
+    let h = `<div class="panel"><h2>${title}</h2>`;
+    arr.forEach((r, i) => {
+      h += `<div class="srr"><i style="width:${r[key] / mx * 100}%;background:${color}"></i><span><b class="rk" style="background:${color}">${pre}${i + 1}</b></span><span class="st">${r.k}</span><span>${fmt(r[key])}</span><span class="${r[ckey] >= 0 ? "g" : "r"}">${sgn(r[ckey])}</span></div>`;
+    });
+    const s = shiftInfo(hk, cur);
+    h += '<div class="shift">' + (!s ? '<span style="color:var(--mut)">Shift ka data abhi nahi hai (history mein jama hoga)</span>' :
+      `${s.day}: shuruaat <b>${s.first}</b> &rarr; abhi <b>${s.now}</b> &nbsp;` +
+      (s.n === 0 ? '<b class="g">No shift</b>' : `<b class="y">${s.n}x shift</b><br>Last shift ${s.last.t.slice(0, 5)}: ${s.last.from} &rarr; ${s.last.to} ${s.last.to > s.last.from ? "&#9650;" : "&#9660;"}`)) + "</div></div>";
+    return h;
+  };
+  $("sr").innerHTML =
+    box("Support &mdash; Top 3 (Max PE OI)", "#00e676", D.sup3, "peOI", "peOC", "S", "sup", D.sup) +
+    box("Resistance &mdash; Top 3 (Max CE OI)", "#ff1744", D.res3, "ceOI", "ceOC", "R", "res", D.res);
+}
+
 function render() {
   if (!D) return;
   const { list, spot, atm, t, sup, res } = D;
@@ -274,16 +321,20 @@ function render() {
       <td class="${pc(p)}">${f2(p)}</td><td class="${pc(c)}">${f2(c)}</td></tr>`;
   });
   $("tbl").innerHTML = h;
+  renderSR();
 }
 
 // ---- History ----
 let HIST = [];
+// Sheet ne date/time ko JS Date bana diya ho to use saaf "05 Dec 2026" / "17:26:55" banao
+const fixD = s => { const m = String(s).match(/^[A-Za-z]{3} ([A-Za-z]{3}) (\d{2}) (\d{4})/); return m ? m[2] + " " + m[1] + " " + m[3] : s; };
+const fixT = s => { const m = String(s).match(/(\d{2}:\d{2}:\d{2}) GMT/); return m ? m[1] : s; };
 const getH = () => HIST;
 async function fetchHist() {
   try {
     const r = await fetch(API_URL + "?hist=1");
     const j = await r.json();
-    HIST = j.hist || [];
+    HIST = (j.hist || []).map(r => ({ ...r, d: fixD(r.d), t: fixT(r.t) }));
     renderHist();
   } catch (e) { $("hnote").textContent = "History load nahi hui: " + e.message; }
 }
@@ -308,6 +359,7 @@ function renderHist() {
   const L = getH(), n = L.length;
   $("tNew").textContent = n ? L[n - 1].d + " " + L[n - 1].t : "--";
   $("tLast").textContent = n > 1 ? L[n - 2].d + " " + L[n - 2].t : "--";
+  renderSR();
 }
 
 function dl() {
@@ -343,7 +395,7 @@ async function load() {
     const list = parse(j.rows);
     if (!list.length) { $("status").textContent = "Valid rows nahi mili."; return; }
     const c = calc(list);
-    D = { list, spot: c.spot, atm: c.atm, t: c.t, sup: c.sup, res: c.res };
+    D = { list, spot: c.spot, atm: c.atm, t: c.t, sup: c.sup, res: c.res, sup3: c.sup3, res3: c.res3 };
     const now = nowIST();
     if (j.changedAt && j.changedAt !== lastChanged) { lastChanged = j.changedAt; fetchHist(); }
     $("expiry").textContent = expiryText(j.expiry);
@@ -366,6 +418,7 @@ renderHist();
 load();
 fetchHist();
 setInterval(load, REFRESH_MS);
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
 </body>
 </html>
