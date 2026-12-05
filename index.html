@@ -84,7 +84,7 @@ td.ce i{right:0;background:var(--g)}td.pe i{left:0;background:var(--r)}
 <div id="warn"></div>
 <main>
   <div class="cards">
-    <div class="card"><small>Spot (approx)</small><div id="cSpot" style="color:var(--b)">--</div></div>
+    <div class="card"><small>Spot (Sheet C3)</small><div id="cSpot" style="color:var(--b)">--</div></div>
     <div class="card"><small>ATM Strike</small><div id="cAtm" class="y">--</div></div>
     <div class="card"><small>Total CE OI</small><div class="g" id="cCe">--</div></div>
     <div class="card"><small>Total PE OI</small><div class="r" id="cPe">--</div></div>
@@ -175,17 +175,14 @@ function parse(rows) {
   return out.sort((a, b) => a.k - b.k);
 }
 
-function calc(list) {
-  let best = Infinity, spot = null, atm = null, sup = null, res = null, ms = 0, mr = 0;
+function calc(list, spot) {
+  let atm = null, bd = Infinity, sup = null, res = null, ms = 0, mr = 0;
   const t = { ceOI: 0, peOI: 0, ceOC: 0, peOC: 0 };
   list.forEach(r => {
     t.ceOI += r.ceOI; t.peOI += r.peOI; t.ceOC += r.ceOC; t.peOC += r.peOC;
     if (r.peOI > ms) { ms = r.peOI; sup = r.k; }
     if (r.ceOI > mr) { mr = r.ceOI; res = r.k; }
-    if (r.ceL > 0 && r.peL > 0) {
-      const df = Math.abs(r.ceL - r.peL);
-      if (df < best) { best = df; atm = r.k; spot = r.k + r.ceL - r.peL; }
-    }
+    if (ok(spot)) { const df = Math.abs(r.k - spot); if (df < bd) { bd = df; atm = r.k; } }
   });
   const top = k => list.slice().sort((a, b) => b[k] - a[k]).slice(0, 3);
   return { t, spot, atm, sup, res, sup3: top("peOI"), res3: top("ceOI") };
@@ -394,7 +391,8 @@ async function load() {
     if (!j.rows || !j.rows.length) { $("status").textContent = "Data nahi mila. Sheet check karo."; return; }
     const list = parse(j.rows);
     if (!list.length) { $("status").textContent = "Valid rows nahi mili."; return; }
-    const c = calc(list);
+    const sp = ok(j.spot) && j.spot > 0 ? j.spot : null;
+    const c = calc(list, sp);
     D = { list, spot: c.spot, atm: c.atm, t: c.t, sup: c.sup, res: c.res, sup3: c.sup3, res3: c.res3 };
     const now = nowIST();
     if (j.changedAt && j.changedAt !== lastChanged) { lastChanged = j.changedAt; fetchHist(); }
@@ -410,7 +408,7 @@ async function load() {
       wn.style.display = "block";
       wn.textContent = "\u26A0 Data stale: " + Math.round(age) + " min se naya data nahi aaya (Moneycontrol/trigger check karo, ya aaj holiday ho sakta hai).";
     } else wn.style.display = "none";
-    $("status").textContent = "Checked: " + now.d + " " + now.t + "  |  auto-refresh 30s";
+    $("status").textContent = "Checked: " + now.d + " " + now.t + "  |  auto-refresh 30s" + (sp ? "" : "  |  Sheet C3 mein spot nahi mila");
     render();
   } catch (e) { $("status").textContent = "Error: " + e.message; }
 }
@@ -420,6 +418,5 @@ fetchHist();
 setInterval(load, REFRESH_MS);
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
-<script src="pcr-engine.js"></script>
 </body>
 </html>
