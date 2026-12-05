@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NIFTY Option Chain Dashboard</title>
+<style>
+:root{--bg:#0b0f17;--card:#121826;--line:#243049;--tx:#e6ebf5;--mut:#9fc4ff;--g:#00e676;--r:#ff1744;--y:#ffd54f;--b:#4fc3f7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Segoe UI,Arial,sans-serif;font-size:13px}
+header{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;padding:10px 16px;background:linear-gradient(90deg,#10203f,#121826 50%,#10203f);border-bottom:2px solid var(--b)}
+.hl{font-size:12px;color:var(--mut)}
+.hl #clkT{font-size:24px;font-weight:700;color:#fff;letter-spacing:1px}
+.hc{text-align:center}
+h1{margin:0;font-size:22px;background:linear-gradient(90deg,#4fc3f7,#00e676);-webkit-background-clip:text;background-clip:text;color:transparent}
+.chip{display:inline-block;margin-top:5px;padding:3px 14px;border-radius:20px;background:rgba(79,195,247,.15);border:1px solid var(--b);color:#fff;font-size:12px;font-weight:600}
+.times{text-align:right;font-size:12px;line-height:1.7;color:var(--mut)}
+.times b{color:#fff}.times .new b{color:var(--g)}.times .old b{color:var(--y)}
+@media(max-width:800px){header{grid-template-columns:1fr}.times,.hl{text-align:center}}
+main{padding:12px 14px;max-width:1450px;margin:auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--line);border-top:2px solid var(--b);border-radius:8px;padding:7px 10px}
+.card small{color:var(--mut);display:block;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.card div{font-size:18px;font-weight:700;margin-top:2px}
+.g{color:var(--g)}.r{color:var(--r)}.y{color:var(--y)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;margin-bottom:12px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:12px}
+.grid2 .panel{margin-bottom:0}
+.panel h2{margin:0 0 6px;font-size:13px;color:#fff;font-weight:700;border-left:3px solid var(--y);padding-left:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+svg{width:100%;height:auto;display:block}
+.scroll{overflow-x:auto}
+.legend{text-align:center;font-size:12px;color:var(--mut);font-weight:600}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 4px 0 12px}
+.tools{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mut)}
+select,button{background:#1b2438;color:var(--tx);border:1px solid var(--line);border-radius:5px;padding:3px 8px;font-size:12px;cursor:pointer}
+button:hover,select:hover{border-color:var(--b)}
+.wrap{overflow:auto;max-height:460px}
+table{border-collapse:collapse;width:100%;font-size:11.5px}
+th,td{padding:4px 7px;text-align:right;white-space:nowrap;border-bottom:1px solid #1a2336}
+th{position:sticky;top:0;z-index:2;background:linear-gradient(#2a3860,#1b2438);color:#fff;border-bottom:2px solid var(--b);font-size:10.5px;text-transform:uppercase;letter-spacing:.3px}
+th.ce{color:#b9ffd6;border-bottom-color:var(--g)}th.pe{color:#ffc2cc;border-bottom-color:var(--r)}th.kk{background:var(--y);color:#000}
+td.k{text-align:center;font-weight:700;background:#1b2438;color:var(--y)}
+tr.atm td{background:rgba(79,195,247,.18)}tr.atm td.k{background:var(--b);color:#000}
+tr:hover td{background:#18223a}
+td.oi{position:relative}td.oi span{position:relative;z-index:1}
+td.oi i{position:absolute;top:2px;bottom:2px;opacity:.28}
+td.ce i{right:0;background:var(--g)}td.pe i{left:0;background:var(--r)}
+.hist td:nth-child(2),.hist td:nth-child(3){color:#fff;font-weight:700;text-align:center}
+.hist tr:nth-child(even) td{background:#151d30}
+.hist td.atmc{color:var(--y);font-weight:700}
+.note{color:var(--mut);font-size:11px;margin-top:5px}
+</style>
+</head>
+<body>
+<header>
+  <div class="hl"><div id="clkD">--</div><div id="clkT">--:--:--</div></div>
+  <div class="hc"><h1>NIFTY Option Chain Dashboard</h1><div class="chip" id="status">Loading...</div></div>
+  <div class="times">
+    Data Time: <b id="tData">--</b><br>
+    <span class="old">Last Update: <b id="tLast">--</b></span><br>
+    <span class="new">New Update: <b id="tNew">--</b></span>
+  </div>
+</header>
+
+<main>
+  <div class="cards">
+    <div class="card"><small>Spot (approx)</small><div id="cSpot" style="color:var(--b)">--</div></div>
+    <div class="card"><small>ATM Strike</small><div id="cAtm" class="y">--</div></div>
+    <div class="card"><small>Total CE OI</small><div class="g" id="cCe">--</div></div>
+    <div class="card"><small>Total PE OI</small><div class="r" id="cPe">--</div></div>
+    <div class="card"><small>PCR (OI)</small><div id="cPcr">--</div></div>
+    <div class="card"><small>CE Change OI</small><div id="cCeC">--</div></div>
+    <div class="card"><small>PE Change OI</small><div id="cPeC">--</div></div>
+    <div class="card"><small>Change OI PCR</small><div id="cCpcr">--</div></div>
+    <div class="card"><small>Support (Max PE OI)</small><div class="g" id="cSup">--</div></div>
+    <div class="card"><small>Resistance (Max CE OI)</small><div class="r" id="cRes">--</div></div>
+    <div class="card"><small>Sentiment (PCR)</small><div id="cSent">--</div></div>
+  </div>
+
+  <div class="grid2">
+    <div class="panel"><h2>Total OI</h2><div id="ch1"></div>
+      <div class="legend"><i style="background:var(--g)"></i>CE TOTAL OI<i style="background:var(--r)"></i>PE TOTAL OI</div></div>
+    <div class="panel"><h2>Total Change in OI</h2><div id="ch2"></div>
+      <div class="legend"><i style="background:var(--g)"></i>CE CHANGE OI<i style="background:var(--r)"></i>PE CHANGE OI</div></div>
+  </div>
+
+  <div class="panel"><h2>OI &mdash; ATM &plusmn;7 Strikes (with OI PCR)</h2>
+    <div class="scroll" id="sb1"></div>
+    <div class="legend"><i style="background:var(--g)"></i>CE OI<i style="background:var(--r)"></i>PE OI<i style="background:var(--b)"></i>ATM</div></div>
+  <div class="panel"><h2>Change in OI &mdash; ATM &plusmn;7 Strikes (with Change OI PCR)</h2>
+    <div class="scroll" id="sb2"></div>
+    <div class="legend"><i style="background:var(--g)"></i>CE Chg OI<i style="background:var(--r)"></i>PE Chg OI<i style="background:var(--b)"></i>ATM</div></div>
+
+  <div class="panel">
+    <h2><span>Option Chain (strike wise)</span>
+      <span class="tools">Strikes:
+        <select id="win" onchange="render()">
+          <option value="8">ATM &plusmn;8</option><option value="12" selected>ATM &plusmn;12</option>
+          <option value="20">ATM &plusmn;20</option><option value="999">All</option>
+        </select></span></h2>
+    <div class="wrap"><table id="tbl"></table></div>
+  </div>
+
+  <div class="panel">
+    <h2><span>Current (ATM) Strike PCR &mdash; Day Trend</span><span class="tools" id="trendInfo"></span></h2>
+    <div class="scroll"><div id="line"></div></div>
+    <div class="note">Har point = us waqt ke ATM strike ka OI PCR. Point pe mouse/tap karo to time aur strike dikhega. Dotted line = PCR 1.0.</div>
+  </div>
+
+  <div class="panel">
+    <h2><span>PCR History (har naye data pe save)</span>
+      <span class="tools">Date: <select id="dsel" onchange="selDate=this.value;renderHist()"></select>
+        <button onclick="dl()">Download CSV</button><button onclick="clr()">Clear</button></span></h2>
+    <div class="wrap"><table id="hist" class="hist"></table></div>
+    <div class="note" id="hnote"></div>
+  </div>
+</main>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbxLwtapw_RD4T4KQfdLRI3mL2Qq7vopscHbttW3r7vxM7yGwVZoCC0pi4zIS4daNG74zw/exec";
+const REFRESH_MS = 30000, KEY = "oc_hist_v1";
+let D = null, lastHash = null, prevChange = "--", curChange = "--", selDate = null;
+
+const $ = id => document.getElementById(id);
+const num = s => parseFloat(String(s).replace(/,/g, "").split(/\s/)[0]);
+const ok = v => v != null && isFinite(v);
+const fmt = n => ok(n) ? Math.round(n).toLocaleString("en-IN") : "--";
+const sgn = n => ok(n) ? (n > 0 ? "+" : "") + fmt(n) : "--";
+const f2 = v => ok(v) ? v.toFixed(2) : "--";
+const ratio = (a, b) => b ? a / b : null;
+const cmp = v => Math.abs(v) >= 1e5 ? (v / 1e5).toFixed(1) + "L" : Math.abs(v) >= 1e3 ? (v / 1e3).toFixed(0) + "k" : String(Math.round(v));
+const pc = v => !ok(v) ? "" : v >= 1 ? "g" : "r";
+const hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return h; };
+const nowIST = () => { const d = new Date(), z = { timeZone: "Asia/Kolkata" };
+  return { d: d.toLocaleDateString("en-GB", { ...z, day: "2-digit", month: "short", year: "numeric" }), t: d.toLocaleTimeString("en-GB", z) }; };
+
+setInterval(() => {
+  const d = new Date(), z = { timeZone: "Asia/Kolkata" };
+  $("clkD").textContent = d.toLocaleDateString("en-GB", { ...z, weekday: "long", day: "2-digit", month: "short", year: "numeric" });
+  $("clkT").textContent = d.toLocaleTimeString("en-GB", z);
+}, 1000);
+
+function parse(rows) {
+  let si = rows[0].indexOf(""); if (si < 0) si = 5;
+  const out = [];
+  rows.slice(1).forEach(r => {
+    const k = num(r[si]); if (!isFinite(k)) return;
+    const g = i => { const v = num(r[si + i]); return isFinite(v) ? v : 0; };
+    const d = { k, ceOI: g(-5), ceOC: g(-4), ceV: g(-3), ceL: g(-1), peL: g(1), peV: g(3), peOC: g(4), peOI: g(5) };
+    if (d.ceOI + d.peOI === 0) return;
+    out.push(d);
+  });
+  return out.sort((a, b) => a.k - b.k);
+}
+
+function calc(list) {
+  let best = Infinity, spot = null, atm = null, sup = null, res = null, ms = 0, mr = 0;
+  const t = { ceOI: 0, peOI: 0, ceOC: 0, peOC: 0 };
+  list.forEach(r => {
+    t.ceOI += r.ceOI; t.peOI += r.peOI; t.ceOC += r.ceOC; t.peOC += r.peOC;
+    if (r.peOI > ms) { ms = r.peOI; sup = r.k; }
+    if (r.ceOI > mr) { mr = r.ceOI; res = r.k; }
+    if (r.ceL > 0 && r.peL > 0) {
+      const df = Math.abs(r.ceL - r.peL);
+      if (df < best) { best = df; atm = r.k; spot = r.k + r.ceL - r.peL; }
+    }
+  });
+  return { t, spot, atm, sup, res };
+}
+
+// ---- 3D total bars ----
+function bars(el, a, b) {
+  const W = 320, H = 240, top = 34, bot = 22, d = 14;
+  const mx = Math.max(0, a, b), mn = Math.min(0, a, b), rg = (mx - mn) || 1;
+  const y = v => top + (mx - v) / rg * (H - top - bot);
+  let s = `<svg viewBox="0 0 ${W} ${H}">`;
+  [[a, "#00ff3c", "#00b52a", "#37ff60"], [b, "#ff1a1a", "#b30000", "#ff4d4d"]].forEach(([v, c, c2, c3], i) => {
+    const x = 50 + i * 120, w = 70, y0 = y(0), y1 = y(v), yt = Math.min(y0, y1), h = Math.max(Math.abs(y1 - y0), 1);
+    s += `<polygon points="${x},${yt} ${x + d},${yt - d * .6} ${x + w + d},${yt - d * .6} ${x + w},${yt}" fill="${c3}"/>`;
+    s += `<polygon points="${x + w},${yt} ${x + w + d},${yt - d * .6} ${x + w + d},${yt + h - d * .6} ${x + w},${yt + h}" fill="${c2}"/>`;
+    s += `<rect x="${x}" y="${yt}" width="${w}" height="${h}" fill="${c}"/>`;
+    s += `<text x="${x + w / 2}" y="${yt - d - 4}" fill="#e6ebf5" font-size="12" text-anchor="middle" font-weight="700">${fmt(v)}</text>`;
+  });
+  el.innerHTML = s + `<line x1="20" x2="${W - 10}" y1="${y(0)}" y2="${y(0)}" stroke="#3a4766"/></svg>`;
+}
+
+// ---- ATM +-7 grouped bars with PCR row ----
+function sbars(el, rows, ka, kb, pf, atm, pl) {
+  const n = rows.length, L = 48, gw = 60, W = L + n * gw + 8, H = 285, T = 16, B = 62;
+  const vs = rows.flatMap(r => [r[ka], r[kb]]);
+  const mx = Math.max(0, ...vs), mn = Math.min(0, ...vs), rg = (mx - mn) || 1;
+  const y = v => T + (mx - v) / rg * (H - T - B);
+  let s = `<svg viewBox="0 0 ${W} ${H}" style="min-width:${Math.round(W * .8)}px">`;
+  [mx, 0, mn].filter((v, i, a) => a.indexOf(v) === i).forEach(v => {
+    s += `<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="${v === 0 ? "#3a4766" : "#1c2640"}"/><text x="${L - 4}" y="${y(v) + 3}" text-anchor="end" font-size="9" fill="#9fc4ff">${cmp(v)}</text>`;
+  });
+  rows.forEach((r, i) => {
+    const gx = L + i * gw, bw = gw * .34, isA = r.k === atm, p = pf(r);
+    if (isA) s += `<rect x="${gx}" y="${T - 8}" width="${gw}" height="${H - B - T + 48}" fill="rgba(79,195,247,.14)"/>`;
+    [[r[ka], "#00e676", "CE"], [r[kb], "#ff1744", "PE"]].forEach(([v, c, n2], j) => {
+      const y0 = y(0), y1 = y(v);
+      s += `<rect x="${gx + gw * .12 + j * bw}" y="${Math.min(y0, y1)}" width="${bw - 2}" height="${Math.max(Math.abs(y1 - y0), 1)}" fill="${c}"><title>${r.k} ${n2}: ${fmt(v)}</title></rect>`;
+    });
+    s += `<text x="${gx + gw / 2}" y="${H - B + 16}" text-anchor="middle" font-size="11" font-weight="700" fill="${isA ? "#4fc3f7" : "#ffd54f"}">${r.k}</text>`;
+    s += `<text x="${gx + gw / 2}" y="${H - B + 34}" text-anchor="middle" font-size="11" font-weight="700" fill="${!ok(p) ? "#888" : p >= 1 ? "#00e676" : "#ff5252"}">${f2(p)}</text>`;
+  });
+  s += `<text x="2" y="${H - B + 16}" font-size="10" font-weight="700" fill="#ffd54f">STRIKE</text><text x="2" y="${H - B + 34}" font-size="10" font-weight="700" fill="#9fc4ff">${pl}</text>`;
+  el.innerHTML = s + "</svg>";
+}
+
+// ---- ATM strike PCR day line chart ----
+function lineChart(el, arr) {
+  const pts = arr.map((r, i) => ({ r, i })).filter(o => ok(o.r.apcr));
+  if (!pts.length) { el.innerHTML = '<div class="note">Abhi data nahi hai.</div>'; return; }
+  const W = 900, H = 270, L = 46, R = 18, T = 18, B = 46, n = arr.length;
+  const vs = pts.map(o => o.r.apcr);
+  let mn = Math.min(1, ...vs), mx = Math.max(1, ...vs); const pad = (mx - mn) * .15 || .2; mn -= pad; mx += pad;
+  const x = i => n > 1 ? L + i / (n - 1) * (W - L - R) : (W + L - R) / 2;
+  const y = v => T + (mx - v) / (mx - mn) * (H - T - B);
+  let s = `<svg viewBox="0 0 ${W} ${H}" style="min-width:640px">`;
+  for (let k = 0; k <= 4; k++) { const v = mn + (mx - mn) * k / 4;
+    s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#1c2640"/><text x="${L - 5}" y="${y(v) + 3}" text-anchor="end" font-size="10" fill="#9fc4ff">${v.toFixed(2)}</text>`; }
+  s += `<line x1="${L}" x2="${W - R}" y1="${y(1)}" y2="${y(1)}" stroke="#ffd54f" stroke-dasharray="4 4"/>`;
+  s += `<polyline fill="none" stroke="#4fc3f7" stroke-width="2" points="${pts.map(o => x(o.i) + "," + y(o.r.apcr)).join(" ")}"/>`;
+  pts.forEach(o => s += `<circle cx="${x(o.i)}" cy="${y(o.r.apcr)}" r="3.5" fill="${o.r.apcr >= 1 ? "#00e676" : "#ff1744"}"><title>${o.r.t} | Strike ${o.r.atm} | PCR ${f2(o.r.apcr)}</title></circle>`);
+  const st = Math.ceil(n / 9);
+  arr.forEach((r, i) => { if (i % st === 0 || i === n - 1) s += `<text x="${x(i)}" y="${H - B + 14}" text-anchor="middle" font-size="10" fill="#fff">${r.t.slice(0, 5)}</text><text x="${x(i)}" y="${H - B + 27}" text-anchor="middle" font-size="9" fill="#ffd54f">${r.atm || ""}</text>`; });
+  const last = pts[pts.length - 1];
+  s += `<text x="${Math.min(x(last.i), W - 40)}" y="${y(last.r.apcr) - 9}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${f2(last.r.apcr)}</text>`;
+  el.innerHTML = s + "</svg>";
+}
+
+function render() {
+  if (!D) return;
+  const { list, spot, atm, t, sup, res } = D;
+  $("cSpot").textContent = spot ? spot.toFixed(2) : "--";
+  $("cAtm").textContent = atm || "--";
+  $("cCe").textContent = fmt(t.ceOI); $("cPe").textContent = fmt(t.peOI);
+  const pcr = ratio(t.peOI, t.ceOI), cp = ratio(t.peOC, t.ceOC);
+  $("cPcr").textContent = f2(pcr); $("cPcr").className = pc(pcr);
+  $("cCeC").textContent = sgn(t.ceOC); $("cCeC").className = t.ceOC >= 0 ? "g" : "r";
+  $("cPeC").textContent = sgn(t.peOC); $("cPeC").className = t.peOC >= 0 ? "g" : "r";
+  $("cCpcr").textContent = f2(cp); $("cCpcr").className = pc(cp);
+  $("cSup").textContent = sup || "--"; $("cRes").textContent = res || "--";
+  const se = !ok(pcr) ? ["--", ""] : pcr >= 1.2 ? ["Bullish", "g"] : pcr <= 0.8 ? ["Bearish", "r"] : ["Neutral", "y"];
+  $("cSent").textContent = se[0]; $("cSent").className = se[1];
+  bars($("ch1"), t.ceOI, t.peOI);
+  bars($("ch2"), t.ceOC, t.peOC);
+
+  let ai = list.findIndex(r => r.k === atm); if (ai < 0) ai = Math.floor(list.length / 2);
+  const near = list.slice(Math.max(0, ai - 7), ai + 8);
+  sbars($("sb1"), near, "ceOI", "peOI", r => ratio(r.peOI, r.ceOI), atm, "OI PCR");
+  sbars($("sb2"), near, "ceOC", "peOC", r => ratio(r.peOC, r.ceOC), atm, "CHG PCR");
+
+  const w = +$("win").value;
+  const show = w >= 999 ? list : list.slice(Math.max(0, ai - w), ai + w + 1);
+  const mxOI = Math.max(...show.map(r => Math.max(r.ceOI, r.peOI)), 1);
+  let h = `<tr><th class="ce">CE OI</th><th class="ce">CE Chg OI</th><th class="ce">CE Vol</th><th class="ce">CE LTP</th><th class="kk">Strike</th><th class="pe">PE LTP</th><th class="pe">PE Vol</th><th class="pe">PE Chg OI</th><th class="pe">PE OI</th><th>OI PCR</th><th>Chg PCR</th></tr>`;
+  show.forEach(r => {
+    const p = ratio(r.peOI, r.ceOI), c = ratio(r.peOC, r.ceOC);
+    h += `<tr class="${r.k === atm ? "atm" : ""}">
+      <td class="oi ce"><i style="width:${r.ceOI / mxOI * 100}%"></i><span>${fmt(r.ceOI)}</span></td>
+      <td class="${r.ceOC >= 0 ? "g" : "r"}">${sgn(r.ceOC)}</td><td>${fmt(r.ceV)}</td><td>${r.ceL.toFixed(2)}</td>
+      <td class="k">${r.k}</td>
+      <td>${r.peL.toFixed(2)}</td><td>${fmt(r.peV)}</td><td class="${r.peOC >= 0 ? "g" : "r"}">${sgn(r.peOC)}</td>
+      <td class="oi pe"><i style="width:${r.peOI / mxOI * 100}%"></i><span>${fmt(r.peOI)}</span></td>
+      <td class="${pc(p)}">${f2(p)}</td><td class="${pc(c)}">${f2(c)}</td></tr>`;
+  });
+  $("tbl").innerHTML = h;
+}
+
+// ---- History ----
+const getH = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } };
+const setH = a => { try { localStorage.setItem(KEY, JSON.stringify(a.slice(-3000))); } catch (e) {} };
+
+function saveHist(hs, now) {
+  const arr = getH();
+  if (arr.length && arr[arr.length - 1].h === hs) return;
+  const { list, spot, atm, t } = D;
+  const ar = list.find(r => r.k === atm) || {};
+  arr.push({ h: hs, d: now.d, t: now.t, spot, atm, ceOI: t.ceOI, peOI: t.peOI, pcr: ratio(t.peOI, t.ceOI),
+    ceOC: t.ceOC, peOC: t.peOC, cpcr: ratio(t.peOC, t.ceOC),
+    apcr: ratio(ar.peOI, ar.ceOI), acpcr: ratio(ar.peOC, ar.ceOC), aCeV: ar.ceV, aPeV: ar.peV });
+  setH(arr);
+}
+
+function renderHist() {
+  const all = getH(), dates = [...new Set(all.map(r => r.d))];
+  if (!selDate || (selDate !== "ALL" && !dates.includes(selDate))) selDate = dates.length ? dates[dates.length - 1] : "ALL";
+  $("dsel").innerHTML = `<option value="ALL">All days</option>` + dates.map(d => `<option>${d}</option>`).join("");
+  $("dsel").value = selDate;
+  const a = selDate === "ALL" ? all : all.filter(r => r.d === selDate);
+  let h = `<tr><th>#</th><th>Date</th><th>Time</th><th>Spot</th><th class="kk">ATM Strike</th><th class="ce">CE OI</th><th class="pe">PE OI</th><th>PCR</th><th class="ce">CE Chg OI</th><th class="pe">PE Chg OI</th><th>Chg OI PCR</th><th class="ce">ATM CE Vol</th><th class="pe">ATM PE Vol</th><th>ATM OI PCR</th><th>ATM Chg PCR</th></tr>`;
+  a.slice().reverse().forEach((r, i) => {
+    h += `<tr><td>${a.length - i}</td><td>${r.d}</td><td>${r.t}</td><td>${r.spot ? r.spot.toFixed(2) : "--"}</td><td class="atmc">${r.atm || "--"}</td>
+    <td>${fmt(r.ceOI)}</td><td>${fmt(r.peOI)}</td><td class="${pc(r.pcr)}">${f2(r.pcr)}</td>
+    <td>${sgn(r.ceOC)}</td><td>${sgn(r.peOC)}</td><td class="${pc(r.cpcr)}">${f2(r.cpcr)}</td>
+    <td>${fmt(r.aCeV)}</td><td>${fmt(r.aPeV)}</td><td class="${pc(r.apcr)}">${f2(r.apcr)}</td><td class="${pc(r.acpcr)}">${f2(r.acpcr)}</td></tr>`;
+  });
+  $("hist").innerHTML = h;
+  $("hnote").textContent = "Records: " + a.length + " | History isi browser/device mein save hoti hai (page khula ho tab). ATM PCR = current ATM strike ka PE OI / CE OI.";
+  $("trendInfo").textContent = selDate === "ALL" ? "All days" : selDate;
+  lineChart($("line"), a);
+}
+
+function dl() {
+  let c = "Date,Time,Spot,ATM,CE OI,PE OI,PCR,CE Chg OI,PE Chg OI,Chg OI PCR,ATM CE Vol,ATM PE Vol,ATM OI PCR,ATM Chg PCR\n";
+  getH().forEach(r => c += [r.d, r.t, r.spot ? r.spot.toFixed(2) : "", r.atm, r.ceOI, r.peOI, f2(r.pcr), r.ceOC, r.peOC, f2(r.cpcr),
+    r.aCeV ?? "", r.aPeV ?? "", f2(r.apcr), f2(r.acpcr)].join(",") + "\n");
+  const l = document.createElement("a");
+  l.href = URL.createObjectURL(new Blob([c], { type: "text/csv" }));
+  l.download = "pcr_history.csv"; l.click();
+}
+function clr() { if (confirm("Saari history delete karni hai?")) { setH([]); renderHist(); } }
+
+// ---- Load ----
+async function load() {
+  try {
+    const res = await fetch(API_URL);
+    const j = await res.json();
+    if (!j.rows || !j.rows.length) { $("status").textContent = "Data nahi mila. Sheet check karo."; return; }
+    const list = parse(j.rows);
+    if (!list.length) { $("status").textContent = "Valid rows nahi mili."; return; }
+    const c = calc(list);
+    D = { list, spot: c.spot, atm: c.atm, t: c.t, sup: c.sup, res: c.res };
+    const hs = String(hash(JSON.stringify(j.rows))), now = nowIST();
+    if (hs !== lastHash) {
+      const arr = getH(), la = arr[arr.length - 1], ns = now.d + " " + now.t;
+      if (lastHash === null) {
+        if (la && la.h === hs) { curChange = la.d + " " + la.t; const pa = arr[arr.length - 2]; prevChange = pa ? pa.d + " " + pa.t : "--"; }
+        else { prevChange = la ? la.d + " " + la.t : "--"; curChange = ns; }
+      } else { prevChange = curChange; curChange = ns; }
+      lastHash = hs; saveHist(hs, now); renderHist();
+    }
+    $("tData").textContent = j.updated;
+    $("tLast").textContent = prevChange;
+    $("tNew").textContent = curChange;
+    $("status").textContent = "Checked: " + now.d + " " + now.t + "  |  auto-refresh 30s";
+    render();
+  } catch (e) { $("status").textContent = "Error: " + e.message; }
+}
+renderHist();
+load();
+setInterval(load, REFRESH_MS);
+</script>
+</body>
+</html>
