@@ -12,47 +12,50 @@
 
   // ================= CSS + HTML =================
   const css = `
-  #pcrEng{max-width:560px;margin-bottom:12px;background:#000;border:1px solid var(--line);border-radius:10px;padding:14px 16px}
-  #pcrEng .eh{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
-  #pcrEng .et{font-size:15px;font-weight:700;color:#fff;letter-spacing:.3px}
-  #pcrEng .pro{font-size:11px;font-weight:700;color:#00e676;background:rgba(0,230,118,.12);padding:3px 10px;border-radius:12px}
-  #pcrEng .eg{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px}
-  #pcrEng .el{font-size:11.5px;color:#cfd8ea;text-transform:uppercase}
-  #pcrEng .ev{font-size:26px;font-weight:700;color:#fff;margin:6px 0 4px}
-  #pcrEng .ev.s{font-size:16px;margin-top:4px}
-  #pcrEng .ed{font-size:12px}
-  #pcrEng .oib{margin-top:12px;padding-top:10px;border-top:1px solid #1d2332}
-  #pcrEng .oib .ov{font-size:14px;font-weight:700;margin-top:4px}
-  #pcrEng .oib .od{font-size:11.5px;color:#9fc4ff;margin-top:2px}
-  #pcrEng .ec{margin-top:14px;padding-top:12px;border-top:1px solid #1d2332}
-  #pcrEng .ecr{display:flex;justify-content:space-between;align-items:center}
-  #pcrEng .ecl{font-size:15px;font-weight:700;color:#fff}
-  #pcrEng .esc{font-size:30px;font-weight:700;margin:8px 0}
-  #pcrEng .bias{font-size:12px;font-weight:700;padding:3px 12px;border-radius:12px}
-  #pcrEng .bar{height:9px;background:#222;border-radius:6px;overflow:hidden}
-  #pcrEng .bar i{display:block;height:100%;width:0;border-radius:6px;transition:width .5s}
-  #pcrEng .en{font-size:11px;color:#9fc4ff;margin-top:8px}`;
+  #pcrEng .pro{font-size:10px;font-weight:700;color:var(--g);background:rgba(0,230,118,.12);border:1px solid rgba(0,230,118,.35);padding:1px 8px;border-radius:10px;margin-left:8px;vertical-align:middle}
+  #pcrEng .bch{font-size:12px;font-weight:700;padding:3px 14px;border-radius:20px;border:1px solid}
+  #pcrEng .eg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+  #pcrEng .et{background:#18223a;border:1px solid var(--line);border-top:2px solid var(--b);border-radius:8px;padding:7px 10px}
+  #pcrEng .et small,#pcrEng .eb2 small,#pcrEng .ebu small{display:block;color:var(--mut);font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+  #pcrEng .et b{display:block;font-size:18px;margin-top:2px;color:#fff}
+  #pcrEng .et em{font-style:normal;font-size:11.5px;font-weight:600;color:var(--mut)}
+  #pcrEng .eoi{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px;margin-top:8px}
+  #pcrEng .eb2,#pcrEng .ebu{background:#18223a;border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+  #pcrEng .eh2{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+  #pcrEng .eh2 span{font-size:12px;font-weight:700}
+  #pcrEng .er{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:12px}
+  #pcrEng .er .l{width:20px;font-weight:700;font-size:11px}
+  #pcrEng .er .v{min-width:96px;text-align:right;font-weight:700}
+  #pcrEng .bt{flex:1;height:7px;background:#0b0f17;border-radius:4px;overflow:hidden}
+  #pcrEng .bt i{display:block;height:100%;width:0;border-radius:4px;transition:width .5s}
+  #pcrEng .ebu{margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  #pcrEng .ebu b{font-size:14px}
+  #pcrEng .ebu .bs{color:var(--mut);font-size:11px}`;
   const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
   const box = document.createElement("div");
   box.id = "pcrEng"; box.className = "panel";
   box.innerHTML = `
-    <div class="eh"><span class="et">ADVANCED PCR ENGINE</span><span class="pro">PRO DESIGN</span></div>
+    <h2><span>ADVANCED PCR ENGINE<span class="pro">PRO</span></span><span class="bch" id="eBias">--</span></h2>
     <div class="eg">
-      <div><div class="el">Total PCR</div><div class="ev" id="eTot">--</div><div class="ed" id="eTotT">--</div></div>
-      <div><div class="el">Near ATM PCR</div><div class="ev" id="eNear">--</div><div class="ed" id="eNearT">--</div></div>
-      <div><div class="el">PCR Momentum</div><div class="ev s" id="eMom">--</div></div>
-      <div><div class="el">Divergence</div><div class="ev s" id="eDiv">--</div></div>
+      <div class="et"><small>Total PCR</small><b id="eTot">--</b><em id="eTotT">--</em></div>
+      <div class="et"><small>Near ATM PCR</small><b id="eNear">--</b><em id="eNearT">--</em></div>
+      <div class="et"><small>PCR Momentum</small><b id="eMom">--</b><em>last 15 min</em></div>
+      <div class="et"><small>Divergence</small><b id="eDiv">--</b><em>spot vs PCR</em></div>
+      <div class="et"><small>PCR Confidence</small><b id="eScore">--</b><div class="bt" style="margin-top:6px"><i id="eBar"></i></div></div>
     </div>
-    <div class="oib"><div class="el">OI Buildup</div><div class="ov" id="eOI">--</div><div class="od" id="eOId"></div></div>
-    <div class="ec">
-      <div class="ecr"><span class="ecl">PCR Confidence</span><span class="bias" id="eBias">--</span></div>
-      <div class="esc" id="eScore">--/100</div>
-      <div class="bar"><i id="eBar"></i></div>
-      <div class="en" id="eNote"></div>
-    </div>`;
-  const anchor = document.getElementById("sr");
-  anchor.parentNode.insertBefore(box, anchor);
+    <div class="eoi">
+      <div class="eb2"><div class="eh2"><small>OI &mdash; Total</small><span id="eOIp">--</span></div>
+        <div class="er"><span class="l g">CE</span><div class="bt"><i id="eOIcb"></i></div><span class="v" id="eOIcv">--</span></div>
+        <div class="er"><span class="l r">PE</span><div class="bt"><i id="eOIpb"></i></div><span class="v" id="eOIpv">--</span></div></div>
+      <div class="eb2"><div class="eh2"><small>Change in OI</small><span id="eCHp">--</span></div>
+        <div class="er"><span class="l g">CE</span><div class="bt"><i id="eCHcb"></i></div><span class="v" id="eCHcv">--</span></div>
+        <div class="er"><span class="l r">PE</span><div class="bt"><i id="eCHpb"></i></div><span class="v" id="eCHpv">--</span></div></div>
+    </div>
+    <div class="ebu"><div><small>OI Buildup</small><b id="eOI">--</b></div><span class="bs" id="eOId"></span></div>
+    <div class="note" id="eNote"></div>`;
+  const anchor = document.getElementById("sr") || document.querySelector("main .grid2");
+  if (anchor) anchor.parentNode.insertBefore(box, anchor); else document.body.appendChild(box);
 
   // ================= helpers =================
   const $e = id => document.getElementById(id);
@@ -231,19 +234,31 @@
     firstRun = false; lsSet("pcrEngState", S);
 
     // ---------- render ----------
-    $e("eTot").textContent = okn(tot) ? tot.toFixed(2) : "--";
-    $e("eNear").textContent = okn(nearP) ? nearP.toFixed(2) : "--";
+    const setT = (id, txt, c) => { const el = $e(id); el.textContent = txt; if (c) el.style.color = COL[c] || c; };
+    const fill = (id, v, mx, col, faded) => { const b = $e(id); b.style.width = Math.min(100, Math.abs(v) / mx * 100) + "%"; b.style.background = col; b.style.opacity = faded ? .45 : 1; };
+    setT("eTot", okn(tot) ? tot.toFixed(2) : "--");
+    setT("eNear", okn(nearP) ? nearP.toFixed(2) : "--");
     const a1 = arrow(tt), a2 = arrow(nt);
-    $e("eTotT").textContent = a1[0]; setCol($e("eTotT"), a1[1]);
-    $e("eNearT").textContent = a2[0]; setCol($e("eNearT"), a2[1]);
-    $e("eMom").textContent = mo ? mo.label : "Collecting…";
-    $e("eDiv").textContent = dv.label;
-    $e("eOI").textContent = oi.label; setCol($e("eOI"), oi.cls);
-    $e("eOId").textContent = "CE Chg OI " + sgn(t.ceOC) + "  |  PE Chg OI " + sgn(t.peOC) + "  (" + oi.basis + ")";
-    $e("eScore").textContent = score + "/100"; setCol($e("eScore"), bias[1]);
-    const bi = $e("eBias"); bi.textContent = bias[0]; bi.style.color = COL[bias[1]];
-    bi.style.background = bias[1] === "g" ? "rgba(0,230,118,.12)" : bias[1] === "r" ? "rgba(255,23,68,.12)" : "rgba(255,213,79,.12)";
-    const bar = $e("eBar"); bar.style.width = score + "%"; bar.style.background = COL[bias[1]];
+    setT("eTotT", a1[0], a1[1]); setT("eNearT", a2[0], a2[1]);
+    setT("eMom", mo ? mo.label : "Collecting…", mo ? (mo.s > .05 ? "g" : mo.s < -.05 ? "r" : "y") : "y");
+    setT("eDiv", dv.label, dv.s > 0 ? "g" : dv.s < 0 ? "r" : "#e6ebf5");
+
+    // OI total + Change OI
+    const mxO = Math.max(t.ceOI, t.peOI, 1), mxC = Math.max(Math.abs(t.ceOC), Math.abs(t.peOC), 1);
+    fill("eOIcb", t.ceOI, mxO, "var(--g)"); fill("eOIpb", t.peOI, mxO, "var(--r)");
+    fill("eCHcb", t.ceOC, mxC, "var(--g)", t.ceOC < 0); fill("eCHpb", t.peOC, mxC, "var(--r)", t.peOC < 0);
+    setT("eOIcv", fmt(t.ceOI), "#e6ebf5"); setT("eOIpv", fmt(t.peOI), "#e6ebf5");
+    setT("eCHcv", sgn(t.ceOC), t.ceOC >= 0 ? "g" : "r"); setT("eCHpv", sgn(t.peOC), t.peOC >= 0 ? "g" : "r");
+    setT("eOIp", "PCR " + (okn(tot) ? tot.toFixed(2) : "--"), tot >= 1 ? "g" : "r");
+    if (t.ceOC > 0 && t.peOC > 0) { const cp = t.peOC / t.ceOC; setT("eCHp", "Chg PCR " + cp.toFixed(2), cp >= 1 ? "g" : "r"); }
+    else { const net = t.peOC - t.ceOC; setT("eCHp", "Net (PE\u2212CE) " + sgn(net), net >= 0 ? "g" : "r"); }
+    setT("eOI", oi.label, oi.cls);
+    setT("eOId", "Basis: " + oi.basis);
+
+    setT("eScore", score + "/100", bias[1]);
+    fill("eBar", score, 100, COL[bias[1]]);
+    const bi = $e("eBias"); bi.textContent = bias[0]; bi.style.color = COL[bias[1]]; bi.style.borderColor = COL[bias[1]];
+    bi.style.background = bias[1] === "g" ? "rgba(0,230,118,.15)" : bias[1] === "r" ? "rgba(255,23,68,.15)" : "rgba(255,213,79,.15)";
     $e("eNote").textContent = "Live data | " + (mo ? "Updated " + nowIST().t : "Trend ke liye ~" + WIN + " min ka data chahiye") +
       " | Alerts " + (NTFY_TOPIC ? "ON" : "OFF");
   }
