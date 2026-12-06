@@ -12,19 +12,19 @@
 <meta name="apple-mobile-web-app-title" content="Option Chain">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <style>
-:root{--bg:#0b0f17;--card:#121826;--line:#243049;--tx:#e6ebf5;--mut:#9fc4ff;--g:#00e676;--r:#ff1744;--y:#ffd54f;--b:#4fc3f7}
+:root{--bg:#0b0f17;--card:#121826;--line:#243049;--tx:#e6ebf5;--mut:#9fc4ff;--g:#39ff14;--r:#ff1744;--y:#ffd54f;--b:#4fc3f7}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font-family:Segoe UI,Arial,sans-serif;font-size:13px}
 header{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;padding:10px 16px;background:linear-gradient(90deg,#10203f,#121826 50%,#10203f);border-bottom:2px solid var(--b)}
 .hl{font-size:12px;color:var(--mut)}
 .hl #clkT{font-size:24px;font-weight:700;color:#fff;letter-spacing:1px}
 .hc{text-align:center}
-h1{margin:0;font-size:22px;background:linear-gradient(90deg,#4fc3f7,#00e676);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1{margin:0;font-size:22px;background:linear-gradient(90deg,#4fc3f7,#39ff14);-webkit-background-clip:text;background-clip:text;color:transparent}
 .chip{display:inline-block;margin-top:5px;padding:3px 14px;border-radius:20px;background:rgba(79,195,247,.15);border:1px solid var(--b);color:#fff;font-size:12px;font-weight:600}
 .chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:5px}
 .chips .chip{margin-top:0}
 .chip.exp{background:rgba(255,213,79,.15);border-color:var(--y);color:var(--y)}
-.chip.open{background:rgba(0,230,118,.15);border-color:var(--g);color:var(--g)}
+.chip.open{background:rgba(57,255,20,.15);border-color:var(--g);color:var(--g)}
 .chip.closed{background:rgba(255,23,68,.12);border-color:var(--r);color:#ff8a9b}
 #warn{display:none;margin:10px 14px 0;padding:8px 14px;border-radius:8px;background:rgba(255,23,68,.18);border:1px solid var(--r);color:#fff;font-weight:600;text-align:center}
 .times{text-align:right;font-size:12px;line-height:1.7;color:var(--mut)}
@@ -35,7 +35,7 @@ main{padding:12px 14px;max-width:1450px;margin:auto}
 .card{background:var(--card);border:1px solid var(--line);border-top:2px solid var(--b);border-radius:8px;padding:7px 10px}
 .card small{color:var(--mut);display:block;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
 .card div{font-size:18px;font-weight:700;margin-top:2px}
-.g{color:var(--g)}.r{color:var(--r)}.y{color:var(--y)}
+.g{color:var(--g);text-shadow:0 0 6px rgba(57,255,20,.4)}.r{color:var(--r)}.y{color:var(--y)}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;margin-bottom:12px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:12px}
 .grid2 .panel{margin-bottom:0}
@@ -51,7 +51,7 @@ button:hover,select:hover{border-color:var(--b)}
 table{border-collapse:collapse;width:100%;font-size:11.5px}
 th,td{padding:4px 7px;text-align:right;white-space:nowrap;border-bottom:1px solid #1a2336}
 th{position:sticky;top:0;z-index:2;background:linear-gradient(#2a3860,#1b2438);color:#fff;border-bottom:2px solid var(--b);font-size:10.5px;text-transform:uppercase;letter-spacing:.3px}
-th.ce{color:#b9ffd6;border-bottom-color:var(--g)}th.pe{color:#ffc2cc;border-bottom-color:var(--r)}th.kk{background:var(--y);color:#000}
+th.ce{color:#39ff14;border-bottom-color:var(--g)}th.pe{color:#ffc2cc;border-bottom-color:var(--r)}th.kk{background:var(--y);color:#000}
 td.k{text-align:center;font-weight:700;background:#1b2438;color:var(--y)}
 tr.atm td{background:rgba(79,195,247,.18)}tr.atm td.k{background:var(--b);color:#000}
 tr:hover td{background:#18223a}
@@ -67,13 +67,17 @@ td.ce i{right:0;background:var(--g)}td.pe i{left:0;background:var(--r)}
 .srr .rk{font-size:11px;font-weight:700;color:#000;border-radius:4px;padding:1px 6px}
 .srr .st{font-size:16px;font-weight:700;color:var(--y)}
 .shift{margin-top:6px;padding:6px 10px;border-radius:6px;background:#1b2438;font-size:12px;line-height:1.6}
+.chip.upd{background:rgba(179,136,255,.15);border-color:#b388ff;color:#d9c4ff}
+.rf{margin-left:2px;border-color:var(--b);color:var(--b);font-weight:600}
+.bd{display:inline-block;padding:1px 8px;border-radius:10px;font-size:10.5px;font-weight:700;color:#000}
+.bias{margin:4px 0 8px;font-size:13px}
 .note{color:var(--mut);font-size:11px;margin-top:5px}
 </style>
 </head>
 <body>
 <header>
   <div class="hl"><div id="clkD">--</div><div id="clkT">--:--:--</div></div>
-  <div class="hc"><h1>NIFTY Option Chain Dashboard</h1><div class="chips"><div class="chip" id="status">Loading...</div><div class="chip exp" id="expiry">Expiry: --</div><div class="chip closed" id="mkt">Market --</div></div></div>
+  <div class="hc"><h1>NIFTY Option Chain Dashboard</h1><div class="chips"><div class="chip" id="status">Loading...</div><div class="chip exp" id="expiry">Expiry: --</div><div class="chip closed" id="mkt">Market --</div><div class="chip upd" id="upd">Update: --</div><button class="rf" onclick="load();fetchHist()">&#8635; Refresh</button></div></div>
   <div class="times">
     Data Time: <b id="tData">--</b><br>
     <span class="old">Last Update: <b id="tLast">--</b></span><br>
@@ -95,6 +99,8 @@ td.ce i{right:0;background:var(--g)}td.pe i{left:0;background:var(--r)}
     <div class="card"><small>Support (Max PE OI)</small><div class="g" id="cSup">--</div></div>
     <div class="card"><small>Resistance (Max CE OI)</small><div class="r" id="cRes">--</div></div>
     <div class="card"><small>Sentiment (PCR)</small><div id="cSent">--</div></div>
+    <div class="card"><small>Max Pain</small><div class="y" id="cMP">--</div></div>
+    <div class="card"><small>Buildup Bias (ATM&plusmn;7)</small><div id="cBias">--</div></div>
   </div>
 
   <div class="grid2" id="sr"></div>
@@ -112,6 +118,13 @@ td.ce i{right:0;background:var(--g)}td.pe i{left:0;background:var(--r)}
   <div class="panel"><h2>Change in OI &mdash; ATM &plusmn;7 Strikes (with Change OI PCR)</h2>
     <div class="scroll" id="sb2"></div>
     <div class="legend"><i style="background:var(--g)"></i>CE Chg OI<i style="background:var(--r)"></i>PE Chg OI<i style="background:var(--b)"></i>ATM</div></div>
+
+  <div class="panel"><h2>OI Buildup &mdash; ATM &plusmn;7 (Long/Short Buildup, Covering, Unwinding)</h2>
+    <div class="bias" id="buBias"></div>
+    <div class="scroll"><table id="buSum"></table></div>
+    <div class="wrap" style="margin-top:8px"><table id="buTbl"></table></div>
+    <div class="note">OI badhi + price badha = Long Buildup | OI badhi + price gira = Short Buildup | OI ghati + price badha = Short Covering | OI ghati + price gira = Long Unwinding. CE side: Long Buildup/Short Covering = bullish, Short Buildup/Long Unwinding = bearish. PE side ulta. Bias = OI change ke hisaab se bullish vs bearish ka hissa.</div>
+  </div>
 
   <div class="panel">
     <h2><span>Option Chain (strike wise)</span>
@@ -160,6 +173,7 @@ setInterval(() => {
   const d = new Date(), z = { timeZone: "Asia/Kolkata" };
   $("clkD").textContent = d.toLocaleDateString("en-GB", { ...z, weekday: "long", day: "2-digit", month: "short", year: "numeric" });
   $("clkT").textContent = d.toLocaleTimeString("en-GB", z);
+  updChip();
 }, 1000);
 
 function parse(rows) {
@@ -168,7 +182,7 @@ function parse(rows) {
   rows.slice(1).forEach(r => {
     const k = num(r[si]); if (!isFinite(k)) return;
     const g = i => { const v = num(r[si + i]); return isFinite(v) ? v : 0; };
-    const d = { k, ceOI: g(-5), ceOC: g(-4), ceV: g(-3), ceL: g(-1), peL: g(1), peV: g(3), peOC: g(4), peOI: g(5) };
+    const d = { k, ceOI: g(-5), ceOC: g(-4), ceV: g(-3), ceCL: g(-2), ceL: g(-1), peL: g(1), peCL: g(2), peV: g(3), peOC: g(4), peOI: g(5) };
     if (d.ceOI + d.peOI === 0) return;
     out.push(d);
   });
@@ -184,8 +198,14 @@ function calc(list, spot) {
     if (r.ceOI > mr) { mr = r.ceOI; res = r.k; }
     if (ok(spot)) { const df = Math.abs(r.k - spot); if (df < bd) { bd = df; atm = r.k; } }
   });
+  let mp = null, mpv = Infinity;
+  list.forEach(c => {
+    let p = 0;
+    list.forEach(r => { p += r.ceOI * Math.max(0, c.k - r.k) + r.peOI * Math.max(0, r.k - c.k); });
+    if (p < mpv) { mpv = p; mp = c.k; }
+  });
   const top = k => list.slice().sort((a, b) => b[k] - a[k]).slice(0, 3);
-  return { t, spot, atm, sup, res, sup3: top("peOI"), res3: top("ceOI") };
+  return { t, spot, atm, sup, res, mp, sup3: top("peOI"), res3: top("ceOI") };
 }
 
 // ---- 3D total bars ----
@@ -194,7 +214,7 @@ function bars(el, a, b) {
   const mx = Math.max(0, a, b), mn = Math.min(0, a, b), rg = (mx - mn) || 1;
   const y = v => top + (mx - v) / rg * (H - top - bot);
   let s = `<svg viewBox="0 0 ${W} ${H}">`;
-  [[a, "#00ff3c", "#00b52a", "#37ff60"], [b, "#ff1a1a", "#b30000", "#ff4d4d"]].forEach(([v, c, c2, c3], i) => {
+  [[a, "#39ff14", "#1fb800", "#8dff75"], [b, "#ff1a1a", "#b30000", "#ff4d4d"]].forEach(([v, c, c2, c3], i) => {
     const x = 50 + i * 120, w = 70, y0 = y(0), y1 = y(v), yt = Math.min(y0, y1), h = Math.max(Math.abs(y1 - y0), 1);
     s += `<polygon points="${x},${yt} ${x + d},${yt - d * .6} ${x + w + d},${yt - d * .6} ${x + w},${yt}" fill="${c3}"/>`;
     s += `<polygon points="${x + w},${yt} ${x + w + d},${yt - d * .6} ${x + w + d},${yt + h - d * .6} ${x + w},${yt + h}" fill="${c2}"/>`;
@@ -217,12 +237,12 @@ function sbars(el, rows, ka, kb, pf, atm, pl) {
   rows.forEach((r, i) => {
     const gx = L + i * gw, bw = gw * .34, isA = r.k === atm, p = pf(r);
     if (isA) s += `<rect x="${gx}" y="${T - 8}" width="${gw}" height="${H - B - T + 48}" fill="rgba(79,195,247,.14)"/>`;
-    [[r[ka], "#00e676", "CE"], [r[kb], "#ff1744", "PE"]].forEach(([v, c, n2], j) => {
+    [[r[ka], "#39ff14", "CE"], [r[kb], "#ff1744", "PE"]].forEach(([v, c, n2], j) => {
       const y0 = y(0), y1 = y(v);
       s += `<rect x="${gx + gw * .12 + j * bw}" y="${Math.min(y0, y1)}" width="${bw - 2}" height="${Math.max(Math.abs(y1 - y0), 1)}" fill="${c}"><title>${r.k} ${n2}: ${fmt(v)}</title></rect>`;
     });
     s += `<text x="${gx + gw / 2}" y="${H - B + 16}" text-anchor="middle" font-size="11" font-weight="700" fill="${isA ? "#4fc3f7" : "#ffd54f"}">${r.k}</text>`;
-    s += `<text x="${gx + gw / 2}" y="${H - B + 34}" text-anchor="middle" font-size="11" font-weight="700" fill="${!ok(p) ? "#888" : p >= 1 ? "#00e676" : "#ff5252"}">${f2(p)}</text>`;
+    s += `<text x="${gx + gw / 2}" y="${H - B + 34}" text-anchor="middle" font-size="11" font-weight="700" fill="${!ok(p) ? "#888" : p >= 1 ? "#39ff14" : "#ff5252"}">${f2(p)}</text>`;
   });
   s += `<text x="2" y="${H - B + 16}" font-size="10" font-weight="700" fill="#ffd54f">STRIKE</text><text x="2" y="${H - B + 34}" font-size="10" font-weight="700" fill="#9fc4ff">${pl}</text>`;
   el.innerHTML = s + "</svg>";
@@ -242,7 +262,7 @@ function lineChart(el, arr) {
     s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#1c2640"/><text x="${L - 5}" y="${y(v) + 3}" text-anchor="end" font-size="10" fill="#9fc4ff">${v.toFixed(2)}</text>`; }
   s += `<line x1="${L}" x2="${W - R}" y1="${y(1)}" y2="${y(1)}" stroke="#ffd54f" stroke-dasharray="4 4"/>`;
   s += `<polyline fill="none" stroke="#4fc3f7" stroke-width="2" points="${pts.map(o => x(o.i) + "," + y(o.r.apcr)).join(" ")}"/>`;
-  pts.forEach(o => s += `<circle cx="${x(o.i)}" cy="${y(o.r.apcr)}" r="3.5" fill="${o.r.apcr >= 1 ? "#00e676" : "#ff1744"}"><title>${o.r.t} | Strike ${o.r.atm} | PCR ${f2(o.r.apcr)}</title></circle>`);
+  pts.forEach(o => s += `<circle cx="${x(o.i)}" cy="${y(o.r.apcr)}" r="3.5" fill="${o.r.apcr >= 1 ? "#39ff14" : "#ff1744"}"><title>${o.r.t} | Strike ${o.r.atm} | PCR ${f2(o.r.apcr)}</title></circle>`);
   const st = Math.ceil(n / 9);
   arr.forEach((r, i) => { if (i % st === 0 || i === n - 1) s += `<text x="${x(i)}" y="${H - B + 14}" text-anchor="middle" font-size="10" fill="#fff">${r.t.slice(0, 5)}</text><text x="${x(i)}" y="${H - B + 27}" text-anchor="middle" font-size="9" fill="#ffd54f">${r.atm || ""}</text>`; });
   const last = pts[pts.length - 1];
@@ -277,8 +297,69 @@ function renderSR() {
     return h;
   };
   $("sr").innerHTML =
-    box("Support &mdash; Top 3 (Max PE OI)", "#00e676", D.sup3, "peOI", "peOC", "S", "sup", D.sup) +
+    box("Support &mdash; Top 3 (Max PE OI)", "#39ff14", D.sup3, "peOI", "peOC", "S", "sup", D.sup) +
     box("Resistance &mdash; Top 3 (Max CE OI)", "#ff1744", D.res3, "ceOI", "ceOC", "R", "res", D.res);
+}
+
+const MON = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
+const ts = r => { const m = String(r.d).match(/(\d{2}) ([A-Za-z]{3}) (\d{4})/), t = String(r.t).match(/(\d{2}):(\d{2}):(\d{2})/);
+  return m && t ? new Date(+m[3], MON[m[2]], +m[1], +t[1], +t[2], +t[3]).getTime() : NaN; };
+
+// Naya data kitne time mein aa raha hai + last data kitne pehle aaya
+function updChip() {
+  const H = getH(), el = $("upd");
+  let g = [];
+  if (H.length > 1) {
+    const day = H[H.length - 1].d;
+    const a = H.filter(r => r.d === day).map(ts).filter(x => isFinite(x));
+    for (let i = 1; i < a.length; i++) g.push((a[i] - a[i - 1]) / 60000);
+  }
+  g = g.slice(-10);
+  let txt = "Update: --";
+  if (g.length) {
+    const s = g.slice().sort((a, b) => a - b), med = s[Math.floor(s.length / 2)];
+    txt = "Naya data ~" + Math.round(med) + " min mein (last gap " + Math.round(g[g.length - 1]) + "m)";
+  }
+  if (lastChanged) {
+    const sec = Math.max(0, Math.floor((Date.now() - lastChanged) / 1000));
+    const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60);
+    txt += " | " + (h ? h + "h " : "") + m + "m " + (sec % 60) + "s pehle aaya";
+  }
+  el.textContent = txt;
+}
+
+// ---- OI Buildup ----
+const BU = { LB: ["Long Buildup", "#39ff14"], SB: ["Short Buildup", "#ff1744"], SC: ["Short Covering", "#4fc3f7"], LU: ["Long Unwinding", "#ff9800"] };
+const buCode = (oc, cl) => (!oc || !cl) ? null : oc > 0 ? (cl > 0 ? "LB" : "SB") : (cl > 0 ? "SC" : "LU");
+const buDir = (side, c) => (c === "LB" || c === "SC" ? 1 : -1) * (side === "ce" ? 1 : -1);
+const sg2 = v => ok(v) ? (v > 0 ? "+" : "") + v.toFixed(2) : "--";
+const buBadge = c => c ? `<span class="bd" style="background:${BU[c][1]}">${BU[c][0]}</span>` : '<span style="color:var(--mut)">--</span>';
+
+function renderBU(near) {
+  const keys = Object.keys(BU), agg = { ce: {}, pe: {} };
+  keys.forEach(k => { agg.ce[k] = { n: 0, oc: 0 }; agg.pe[k] = { n: 0, oc: 0 }; });
+  let bull = 0, bear = 0, rows = `<tr><th class="ce">CE Chg OI</th><th class="ce">CE LTP Chg</th><th class="ce">CE Signal</th><th class="kk">Strike</th><th class="pe">PE Signal</th><th class="pe">PE LTP Chg</th><th class="pe">PE Chg OI</th></tr>`;
+  near.forEach(r => {
+    const cc = buCode(r.ceOC, r.ceCL), pp = buCode(r.peOC, r.peCL);
+    [["ce", cc, r.ceOC], ["pe", pp, r.peOC]].forEach(([sd, c, oc]) => {
+      if (!c) return;
+      agg[sd][c].n++; agg[sd][c].oc += Math.abs(oc);
+      if (buDir(sd, c) > 0) bull += Math.abs(oc); else bear += Math.abs(oc);
+    });
+    rows += `<tr class="${r.k === D.atm ? "atm" : ""}"><td class="${r.ceOC >= 0 ? "g" : "r"}">${sgn(r.ceOC)}</td><td class="${r.ceCL >= 0 ? "g" : "r"}">${sg2(r.ceCL)}</td><td>${buBadge(cc)}</td><td class="k">${r.k}</td><td>${buBadge(pp)}</td><td class="${r.peCL >= 0 ? "g" : "r"}">${sg2(r.peCL)}</td><td class="${r.peOC >= 0 ? "g" : "r"}">${sgn(r.peOC)}</td></tr>`;
+  });
+  let sm = "<tr><th></th>" + keys.map(k => `<th style="color:${BU[k][1]}">${BU[k][0]}</th>`).join("") + "</tr>";
+  ["ce", "pe"].forEach(sd => {
+    sm += `<tr><td class="k">${sd.toUpperCase()}</td>` + keys.map(k => `<td>${agg[sd][k].n} strike<br><b>${fmt(agg[sd][k].oc)}</b></td>`).join("") + "</tr>";
+  });
+  const tot = bull + bear, pct = tot ? bull / tot * 100 : null;
+  const lab = pct === null ? ["--", ""] : pct >= 60 ? ["Bullish", "g"] : pct <= 40 ? ["Bearish", "r"] : ["Mixed", "y"];
+  $("buBias").innerHTML = pct === null ? "Buildup ka data nahi (LTP change ya OI change nahi mila)" :
+    `Bias: <b class="${lab[1]}">${lab[0]}</b> &nbsp;|&nbsp; Bullish <b class="g">${pct.toFixed(0)}%</b> &nbsp;/&nbsp; Bearish <b class="r">${(100 - pct).toFixed(0)}%</b> (OI change ke hisaab se)`;
+  $("cBias").textContent = pct === null ? "--" : lab[0] + " (" + pct.toFixed(0) + "%)";
+  $("cBias").className = lab[1];
+  $("buSum").innerHTML = sm;
+  $("buTbl").innerHTML = rows;
 }
 
 function render() {
@@ -303,6 +384,8 @@ function render() {
   sbars($("sb1"), near, "ceOI", "peOI", r => ratio(r.peOI, r.ceOI), atm, "OI PCR");
   sbars($("sb2"), near, "ceOC", "peOC", r => ratio(r.peOC, r.ceOC), atm, "CHG PCR");
 
+  renderBU(near);
+  $("cMP").textContent = D.mp ? D.mp + (ok(spot) ? " (" + (D.mp - spot >= 0 ? "+" : "") + Math.round(D.mp - spot) + ")" : "") : "--";
   const w = +$("win").value;
   const show = w >= 999 ? list : list.slice(Math.max(0, ai - w), ai + w + 1);
   const mxOI = Math.max(...show.map(r => Math.max(r.ceOI, r.peOI)), 1);
@@ -393,7 +476,7 @@ async function load() {
     if (!list.length) { $("status").textContent = "Valid rows nahi mili."; return; }
     const sp = ok(j.spot) && j.spot > 0 ? j.spot : null;
     const c = calc(list, sp);
-    D = { list, spot: c.spot, atm: c.atm, t: c.t, sup: c.sup, res: c.res, sup3: c.sup3, res3: c.res3 };
+    D = { list, spot: c.spot, atm: c.atm, t: c.t, sup: c.sup, res: c.res, sup3: c.sup3, res3: c.res3, mp: c.mp };
     const now = nowIST();
     if (j.changedAt && j.changedAt !== lastChanged) { lastChanged = j.changedAt; fetchHist(); }
     $("expiry").textContent = expiryText(j.expiry);
@@ -418,5 +501,6 @@ fetchHist();
 setInterval(load, REFRESH_MS);
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
+<script src="pcr-engine.js"></script>
 </body>
 </html>
