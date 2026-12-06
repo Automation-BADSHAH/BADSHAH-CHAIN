@@ -85,9 +85,17 @@
     return rows;
   }
 
-  // Near ATM series (localStorage)
+  // Near ATM series: pehle Google Sheet history (nPcr column) se, na ho to browser localStorage se
   function nearSeries(cur) {
-    const o = lsGet("pcrEngNear", { d: nowIST().d, p: [] });
+    const today = nowIST().d;
+    const H = (typeof getH === "function" ? getH() : [])
+      .filter(r => r.d === today && okn(r.nPcr) && toMin(r.t) != null)
+      .map(r => ({ tm: toMin(r.t), v: r.nPcr }));
+    if (H.length >= 2) {
+      if (okn(cur) && Math.abs(H[H.length - 1].v - cur) > 0.0001) H.push({ tm: nowMin(), v: cur });
+      return H;
+    }
+    const o = lsGet("pcrEngNear", { d: today, p: [] });
     if (okn(cur) && (!o.p.length || o.p[o.p.length - 1][1] !== cur)) {
       o.p.push([nowMin(), cur]); if (o.p.length > 500) o.p.shift(); lsSet("pcrEngNear", o);
     }
