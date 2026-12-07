@@ -73,6 +73,11 @@ td.ce i{right:0;background:var(--g)}td.pe i{left:0;background:var(--r)}
 .bias{margin:4px 0 8px;font-size:13px}
 .note{color:var(--mut);font-size:11px;margin-top:5px}
 
+/* ---- Bias change log ---- */
+.blog{margin:-2px 0 8px;padding:6px 10px;border-radius:6px;background:#1b2438;font-size:12px;line-height:1.7;border-left:3px solid var(--b)}
+.blog .ev{color:var(--mut)}
+.blog .ev b.t{color:#fff}
+
 /* ---- PCR History grouped layout ---- */
 .hist th{height:24px}
 .hist th.r2{top:24px}
@@ -137,6 +142,7 @@ table tr.sel td,.hist tr.sel td.p-sg,.hist tr.sel td.p-g,.hist tr.sel td.p-r,.hi
 
   <div class="panel"><h2>OI Buildup &mdash; ATM &plusmn;7 (Long/Short Buildup, Covering, Unwinding)</h2>
     <div class="bias" id="buBias"></div>
+    <div class="blog" id="buBiasLog" style="display:none"></div>
     <div class="scroll"><table id="buSum"></table></div>
     <div class="wrap" style="margin-top:8px"><table id="buTbl"></table></div>
     <div class="note">OI badhi + price badha = Long Buildup | OI badhi + price gira = Short Buildup | OI ghati + price badha = Short Covering | OI ghati + price gira = Long Unwinding. CE side: Long Buildup/Short Covering = bullish, Short Buildup/Long Unwinding = bearish. PE side ulta. Bias = OI change ke hisaab se bullish vs bearish ka hissa.</div>
@@ -153,9 +159,9 @@ table tr.sel td,.hist tr.sel td.p-sg,.hist tr.sel td.p-g,.hist tr.sel td.p-r,.hi
   </div>
 
   <div class="panel">
-    <h2><span>Current (ATM) Strike PCR &mdash; Day Trend</span><span class="tools" id="trendInfo"></span></h2>
+    <h2><span>Current (ATM) Strike Chg PCR &mdash; Day Trend</span><span class="tools" id="trendInfo"></span></h2>
     <div class="scroll"><div id="line"></div></div>
-    <div class="note">Har point = us waqt ke ATM strike ka OI PCR. Point pe mouse/tap karo to time aur strike dikhega. Dotted line = PCR 1.0.</div>
+    <div class="note">Har point = us waqt ke ATM strike ka Chg OI PCR (PE Chg OI &divide; CE Chg OI). Point pe mouse/tap karo to time aur strike dikhega. Dotted line = PCR 1.0.</div>
   </div>
 
   <div class="panel">
@@ -275,12 +281,12 @@ function sbars(el, rows, ka, kb, pf, atm, pl) {
   el.innerHTML = s + "</svg>";
 }
 
-// ---- ATM strike PCR day line chart ----
+// ---- ATM strike Chg PCR day line chart ----
 function lineChart(el, arr) {
-  const pts = arr.map((r, i) => ({ r, i })).filter(o => ok(o.r.apcr));
+  const pts = arr.map((r, i) => ({ r, i })).filter(o => ok(o.r.acpcr));
   if (!pts.length) { el.innerHTML = '<div class="note">Abhi data nahi hai.</div>'; return; }
   const W = 900, H = 270, L = 46, R = 18, T = 18, B = 46, n = arr.length;
-  const vs = pts.map(o => o.r.apcr);
+  const vs = pts.map(o => o.r.acpcr);
   let mn = Math.min(1, ...vs), mx = Math.max(1, ...vs); const pad = (mx - mn) * .15 || .2; mn -= pad; mx += pad;
   const x = i => n > 1 ? L + i / (n - 1) * (W - L - R) : (W + L - R) / 2;
   const y = v => T + (mx - v) / (mx - mn) * (H - T - B);
@@ -288,12 +294,12 @@ function lineChart(el, arr) {
   for (let k = 0; k <= 4; k++) { const v = mn + (mx - mn) * k / 4;
     s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#1c2640"/><text x="${L - 5}" y="${y(v) + 3}" text-anchor="end" font-size="10" fill="#9fc4ff">${v.toFixed(2)}</text>`; }
   s += `<line x1="${L}" x2="${W - R}" y1="${y(1)}" y2="${y(1)}" stroke="#ffd54f" stroke-dasharray="4 4"/>`;
-  s += `<polyline fill="none" stroke="#4fc3f7" stroke-width="2" points="${pts.map(o => x(o.i) + "," + y(o.r.apcr)).join(" ")}"/>`;
-  pts.forEach(o => s += `<circle cx="${x(o.i)}" cy="${y(o.r.apcr)}" r="3.5" fill="${o.r.apcr >= 1 ? "#39ff14" : "#ff1744"}"><title>${o.r.t} | Strike ${o.r.atm} | PCR ${f2(o.r.apcr)}</title></circle>`);
+  s += `<polyline fill="none" stroke="#4fc3f7" stroke-width="2" points="${pts.map(o => x(o.i) + "," + y(o.r.acpcr)).join(" ")}"/>`;
+  pts.forEach(o => s += `<circle cx="${x(o.i)}" cy="${y(o.r.acpcr)}" r="3.5" fill="${o.r.acpcr >= 1 ? "#39ff14" : "#ff1744"}"><title>${o.r.t} | Strike ${o.r.atm} | ATM Chg PCR ${f2(o.r.acpcr)}</title></circle>`);
   const st = Math.ceil(n / 9);
   arr.forEach((r, i) => { if (i % st === 0 || i === n - 1) s += `<text x="${x(i)}" y="${H - B + 14}" text-anchor="middle" font-size="10" fill="#fff">${r.t.slice(0, 5)}</text><text x="${x(i)}" y="${H - B + 27}" text-anchor="middle" font-size="9" fill="#ffd54f">${r.atm || ""}</text>`; });
   const last = pts[pts.length - 1];
-  s += `<text x="${Math.min(x(last.i), W - 40)}" y="${y(last.r.apcr) - 9}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${f2(last.r.apcr)}</text>`;
+  s += `<text x="${Math.min(x(last.i), W - 40)}" y="${y(last.r.acpcr) - 9}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${f2(last.r.acpcr)}</text>`;
   el.innerHTML = s + "</svg>";
 }
 
@@ -355,6 +361,47 @@ function updChip() {
   el.textContent = txt;
 }
 
+// ---- Bias change tracker (Bullish / Bearish / Mixed kab badla) ----
+const BL_KEY = "nifty_bias_log_v1";
+const istDay = ms => new Date(ms).toLocaleDateString("en-GB", { timeZone: "Asia/Kolkata", day: "2-digit", month: "short", year: "numeric" });
+const istTime = ms => new Date(ms).toLocaleTimeString("en-GB", { timeZone: "Asia/Kolkata" });
+const BCOL = { Bullish: "g", Bearish: "r", Mixed: "y" };
+const bTag = x => `<b class="${BCOL[x] || ""}">${x}</b>`;
+
+function trackBias(label, pct) {
+  // time = jab naya data aaya (changedAt), warna abhi ka time
+  const t = lastChanged || Date.now(), day = istDay(t);
+  let L = null;
+  try { L = JSON.parse(localStorage.getItem(BL_KEY) || "null"); } catch (e) {}
+  if (!L || L.day !== day || !L.first) {
+    L = { day, first: { label, t, pct }, cur: label, ev: [] };
+  } else if (L.cur !== label) {
+    L.ev.push({ from: L.cur, to: label, t, pct });
+    L.cur = label;
+  }
+  try { localStorage.setItem(BL_KEY, JSON.stringify(L)); } catch (e) {}
+  return L;
+}
+
+function renderBiasLog(L) {
+  const el = $("buBiasLog");
+  if (!L) { el.style.display = "none"; return; }
+  let h = `${L.day} shuruaat: ${bTag(L.first.label)} <span class="ev">(${istTime(L.first.t)} pe pehli baar dikha)</span>`;
+  if (!L.ev.length) {
+    h += ` &nbsp;|&nbsp; <b class="g">Abhi tak koi change nahi</b>`;
+  } else {
+    const e = L.ev[L.ev.length - 1];
+    h += ` &nbsp;|&nbsp; <b class="y">${L.ev.length}x change</b><br>` +
+      `Last change <b style="color:#fff">${istTime(e.t)}</b>: ${bTag(e.from)} &rarr; ${bTag(e.to)} <span class="ev">(${e.pct.toFixed(0)}% bullish)</span>`;
+    if (L.ev.length > 1) {
+      h += `<br><span class="ev">Sab changes: ` + L.ev.slice().reverse().slice(0, 8).map(x =>
+        `<b class="t">${istTime(x.t).slice(0, 5)}</b> ${bTag(x.from)}&rarr;${bTag(x.to)}`).join(" &nbsp;|&nbsp; ") + `</span>`;
+    }
+  }
+  el.innerHTML = h;
+  el.style.display = "block";
+}
+
 // ---- OI Buildup ----
 const BU = { LB: ["Long Buildup", "#39ff14"], SB: ["Short Buildup", "#ff1744"], SC: ["Short Covering", "#4fc3f7"], LU: ["Long Unwinding", "#ff9800"] };
 const buCode = (oc, cl) => (!oc || !cl) ? null : oc > 0 ? (cl > 0 ? "LB" : "SB") : (cl > 0 ? "SC" : "LU");
@@ -385,6 +432,8 @@ function renderBU(near) {
     `Bias: <b class="${lab[1]}">${lab[0]}</b> &nbsp;|&nbsp; Bullish <b class="g">${pct.toFixed(0)}%</b> &nbsp;/&nbsp; Bearish <b class="r">${(100 - pct).toFixed(0)}%</b> (OI change ke hisaab se)`;
   $("cBias").textContent = pct === null ? "--" : lab[0] + " (" + pct.toFixed(0) + "%)";
   $("cBias").className = lab[1];
+  // bias change time capture + dikhao
+  renderBiasLog(pct === null ? null : trackBias(lab[0], pct));
   $("buSum").innerHTML = sm;
   $("buTbl").innerHTML = rows;
 }
