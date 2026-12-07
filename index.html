@@ -72,6 +72,22 @@ td.ce i{right:0;background:var(--g)}td.pe i{left:0;background:var(--r)}
 .bd{display:inline-block;padding:1px 8px;border-radius:10px;font-size:10.5px;font-weight:700;color:#000}
 .bias{margin:4px 0 8px;font-size:13px}
 .note{color:var(--mut);font-size:11px;margin-top:5px}
+
+/* ---- PCR History grouped layout ---- */
+.hist th{height:24px}
+.hist th.r2{top:24px}
+.hist th.gce{background:linear-gradient(#1f6b1a,#143d12);color:#39ff14;border-bottom:2px solid var(--g);text-align:center;letter-spacing:1px}
+.hist th.gpe{background:linear-gradient(#7a1630,#45101c);color:#ffc2cc;border-bottom:2px solid var(--r);text-align:center;letter-spacing:1px}
+.hist th.gtp{background:linear-gradient(#1c4e7a,#12304a);color:#4fc3f7;border-bottom:2px solid var(--b);text-align:center;letter-spacing:1px}
+.hist th.gap{background:linear-gradient(#6a4f00,#3d2d00);color:var(--y);border-bottom:2px solid var(--y);text-align:center;letter-spacing:1px}
+.hist th.sepL,.hist td.sepL{border-left:2px solid #3a4766}
+.hist td.p-sg{background:rgba(57,255,20,.28)!important;color:#39ff14;font-weight:700}
+.hist td.p-g{background:rgba(57,255,20,.10)!important;color:#8dff75;font-weight:700}
+.hist td.p-r{background:rgba(255,152,0,.16)!important;color:#ffb74d;font-weight:700}
+.hist td.p-sr{background:rgba(255,23,68,.22)!important;color:#ff6b86;font-weight:700}
+/* click se row highlight */
+table tr[data-k]{cursor:pointer}
+table tr.sel td,.hist tr.sel td.p-sg,.hist tr.sel td.p-g,.hist tr.sel td.p-r,.hist tr.sel td.p-sr{background:rgba(255,213,79,.30)!important;box-shadow:inset 0 1px 0 var(--y),inset 0 -1px 0 var(--y)}
 </style>
 </head>
 <body>
@@ -155,6 +171,17 @@ td.ce i{right:0;background:var(--g)}td.pe i{left:0;background:var(--r)}
 const API_URL = "https://script.google.com/macros/s/AKfycbxLwtapw_RD4T4KQfdLRI3mL2Qq7vopscHbttW3r7vxM7yGwVZoCC0pi4zIS4daNG74zw/exec";
 const REFRESH_MS = 30000, STALE_MIN = 10;
 let D = null, lastChanged = null, selDate = null;
+
+// ---- Row click highlight + PCR colour class ----
+const SEL = {};
+const pcrc = v => !ok(v) ? "" : v >= 1.2 ? "p-sg" : v >= 1 ? "p-g" : v >= 0.8 ? "p-r" : "p-sr";
+document.addEventListener("click", e => {
+  const tr = e.target.closest("tr[data-k]"); if (!tr) return;
+  const tb = tr.closest("table"), id = tb.id, k = tr.dataset.k;
+  SEL[id] = SEL[id] === k ? null : k;
+  tb.querySelectorAll("tr.sel").forEach(x => x.classList.remove("sel"));
+  if (SEL[id]) tr.classList.add("sel");
+});
 
 const $ = id => document.getElementById(id);
 const num = s => parseFloat(String(s).replace(/,/g, "").split(/\s/)[0]);
@@ -346,7 +373,7 @@ function renderBU(near) {
       agg[sd][c].n++; agg[sd][c].oc += Math.abs(oc);
       if (buDir(sd, c) > 0) bull += Math.abs(oc); else bear += Math.abs(oc);
     });
-    rows += `<tr class="${r.k === D.atm ? "atm" : ""}"><td class="${r.ceOC >= 0 ? "g" : "r"}">${sgn(r.ceOC)}</td><td class="${r.ceCL >= 0 ? "g" : "r"}">${sg2(r.ceCL)}</td><td>${buBadge(cc)}</td><td class="k">${r.k}</td><td>${buBadge(pp)}</td><td class="${r.peCL >= 0 ? "g" : "r"}">${sg2(r.peCL)}</td><td class="${r.peOC >= 0 ? "g" : "r"}">${sgn(r.peOC)}</td></tr>`;
+    rows += `<tr data-k="${r.k}" class="${r.k === D.atm ? "atm" : ""} ${SEL.buTbl == r.k ? "sel" : ""}"><td class="${r.ceOC >= 0 ? "g" : "r"}">${sgn(r.ceOC)}</td><td class="${r.ceCL >= 0 ? "g" : "r"}">${sg2(r.ceCL)}</td><td>${buBadge(cc)}</td><td class="k">${r.k}</td><td>${buBadge(pp)}</td><td class="${r.peCL >= 0 ? "g" : "r"}">${sg2(r.peCL)}</td><td class="${r.peOC >= 0 ? "g" : "r"}">${sgn(r.peOC)}</td></tr>`;
   });
   let sm = "<tr><th></th>" + keys.map(k => `<th style="color:${BU[k][1]}">${BU[k][0]}</th>`).join("") + "</tr>";
   ["ce", "pe"].forEach(sd => {
@@ -392,7 +419,7 @@ function render() {
   let h = `<tr><th class="ce">CE OI</th><th class="ce">CE Chg OI</th><th class="ce">CE Vol</th><th class="ce">CE LTP</th><th class="kk">Strike</th><th class="pe">PE LTP</th><th class="pe">PE Vol</th><th class="pe">PE Chg OI</th><th class="pe">PE OI</th><th>OI PCR</th><th>Chg PCR</th></tr>`;
   show.forEach(r => {
     const p = ratio(r.peOI, r.ceOI), c = ratio(r.peOC, r.ceOC);
-    h += `<tr class="${r.k === atm ? "atm" : ""}">
+    h += `<tr data-k="${r.k}" class="${r.k === atm ? "atm" : ""} ${SEL.tbl == r.k ? "sel" : ""}">
       <td class="oi ce"><i style="width:${r.ceOI / mxOI * 100}%"></i><span>${fmt(r.ceOI)}</span></td>
       <td class="${r.ceOC >= 0 ? "g" : "r"}">${sgn(r.ceOC)}</td><td>${fmt(r.ceV)}</td><td>${r.ceL.toFixed(2)}</td>
       <td class="k">${r.k}</td>
@@ -421,20 +448,38 @@ async function fetchHist() {
 
 function renderHist() {
   const all = getH(), dates = [...new Set(all.map(r => r.d))];
-  if (!selDate || (selDate !== "ALL" && !dates.includes(selDate))) selDate = dates.length ? dates[dates.length - 1] : "ALL";
-  $("dsel").innerHTML = `<option value="ALL">All days</option>` + dates.map(d => `<option>${d}</option>`).join("");
-  $("dsel").value = selDate;
-  const a = selDate === "ALL" ? all : all.filter(r => r.d === selDate);
-  let h = `<tr><th>#</th><th>Date</th><th>Time</th><th>Spot</th><th class="kk">ATM Strike</th><th class="ce">CE OI</th><th class="pe">PE OI</th><th>PCR</th><th class="ce">CE Chg OI</th><th class="pe">PE Chg OI</th><th>Chg OI PCR</th><th class="ce">ATM CE Vol</th><th class="pe">ATM PE Vol</th><th>ATM OI PCR</th><th>ATM Chg PCR</th></tr>`;
+  const latest = dates.length ? dates[dates.length - 1] : null;
+  // selDate null = AUTO: aaj ka data, market band/holiday ho to last session ka data
+  if (selDate && selDate !== "ALL" && !dates.includes(selDate)) selDate = null;
+  const cur = selDate || latest || "ALL";
+  const isToday = latest === nowIST().d;
+  $("dsel").innerHTML = dates.slice().reverse().map((d, i) => `<option value="${d}">${d}${i === 0 ? (isToday ? " (Aaj)" : " (Last session)") : ""}</option>`).join("") + `<option value="ALL">All days</option>`;
+  $("dsel").value = cur;
+  const a = cur === "ALL" ? all : all.filter(r => r.d === cur);
+  let h = `<tr>
+    <th rowspan="2">#</th><th rowspan="2">Date</th><th rowspan="2">Time</th><th rowspan="2">Spot</th><th rowspan="2" class="kk">ATM Strike</th>
+    <th colspan="3" class="gce sepL">CALL (CE)</th>
+    <th colspan="3" class="gpe sepL">PUT (PE)</th>
+    <th colspan="2" class="gtp sepL">TOTAL PCR (PE ÷ CE)</th>
+    <th colspan="2" class="gap sepL">ATM STRIKE PCR (PE ÷ CE)</th></tr>
+    <tr>
+    <th class="r2 ce sepL">CE OI</th><th class="r2 ce">CE Chg OI</th><th class="r2 ce">ATM CE Vol</th>
+    <th class="r2 pe sepL">PE OI</th><th class="r2 pe">PE Chg OI</th><th class="r2 pe">ATM PE Vol</th>
+    <th class="r2 sepL" style="color:#4fc3f7" title="Total PE OI / Total CE OI">OI PCR</th>
+    <th class="r2" style="color:#4fc3f7" title="Total PE Chg OI / Total CE Chg OI">Chg OI PCR</th>
+    <th class="r2 sepL" style="color:#ffd54f" title="ATM strike PE OI / CE OI">ATM OI PCR</th>
+    <th class="r2" style="color:#ffd54f" title="ATM strike PE Chg OI / CE Chg OI">ATM Chg PCR</th></tr>`;
   a.slice().reverse().forEach((r, i) => {
-    h += `<tr><td>${a.length - i}</td><td>${r.d}</td><td>${r.t}</td><td>${r.spot ? r.spot.toFixed(2) : "--"}</td><td class="atmc">${r.atm || "--"}</td>
-    <td>${fmt(r.ceOI)}</td><td>${fmt(r.peOI)}</td><td class="${pc(r.pcr)}">${f2(r.pcr)}</td>
-    <td>${sgn(r.ceOC)}</td><td>${sgn(r.peOC)}</td><td class="${pc(r.cpcr)}">${f2(r.cpcr)}</td>
-    <td>${fmt(r.aCeV)}</td><td>${fmt(r.aPeV)}</td><td class="${pc(r.apcr)}">${f2(r.apcr)}</td><td class="${pc(r.acpcr)}">${f2(r.acpcr)}</td></tr>`;
+    const key = r.d + " " + r.t;
+    h += `<tr data-k="${key}" class="${SEL.hist === key ? "sel" : ""}"><td>${a.length - i}</td><td>${r.d}</td><td>${r.t}</td><td>${r.spot ? r.spot.toFixed(2) : "--"}</td><td class="atmc">${r.atm || "--"}</td>
+    <td class="sepL g">${fmt(r.ceOI)}</td><td class="${r.ceOC >= 0 ? "g" : "r"}">${sgn(r.ceOC)}</td><td>${fmt(r.aCeV)}</td>
+    <td class="sepL r">${fmt(r.peOI)}</td><td class="${r.peOC >= 0 ? "g" : "r"}">${sgn(r.peOC)}</td><td>${fmt(r.aPeV)}</td>
+    <td class="sepL ${pcrc(r.pcr)}">${f2(r.pcr)}</td><td class="${pcrc(r.cpcr)}">${f2(r.cpcr)}</td>
+    <td class="sepL ${pcrc(r.apcr)}">${f2(r.apcr)}</td><td class="${pcrc(r.acpcr)}">${f2(r.acpcr)}</td></tr>`;
   });
   $("hist").innerHTML = h;
-  $("hnote").textContent = "Records: " + a.length + " | History Google Sheet ke 'history' tab se aati hai (page band ho tab bhi save hoti hai). ATM PCR = current ATM strike ka PE OI / CE OI.";
-  $("trendInfo").textContent = selDate === "ALL" ? "All days" : selDate;
+  $("hnote").textContent = (cur === "ALL" ? "Sab din ka data" : cur === latest ? (isToday ? "Aaj ka data" : "Last session ka data (" + cur + ")") : "Purana data (" + cur + ")") + " | Records: " + a.length + " | History Google Sheet ke 'history' tab se aati hai (page band ho tab bhi save hoti hai). ATM PCR = current ATM strike ka PE OI / CE OI.";
+  $("trendInfo").textContent = cur === "ALL" ? "All days" : cur;
   lineChart($("line"), a);
   const L = getH(), n = L.length;
   $("tNew").textContent = n ? L[n - 1].d + " " + L[n - 1].t : "--";
