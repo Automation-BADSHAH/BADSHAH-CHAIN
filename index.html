@@ -142,6 +142,13 @@ table tr.sel td,.hist tr.sel td.p-sg,.hist tr.sel td.p-g,.hist tr.sel td.p-r,.hi
     <div class="scroll" id="sb2"></div>
     <div class="legend"><i style="background:var(--g)"></i>CE Chg OI<i style="background:var(--r)"></i>PE Chg OI<i style="background:var(--b)"></i>ATM</div></div>
 
+  <div class="grid2">
+    <div class="panel"><h2><span>Total OI &mdash; ATM &plusmn;8 Strikes</span><span class="pbadge" id="pb3">--</span></h2><div id="ch3"></div>
+      <div class="legend"><i style="background:var(--g)"></i>CE OI (17 strikes)<i style="background:var(--r)"></i>PE OI (17 strikes)</div></div>
+    <div class="panel"><h2><span>Total Change in OI &mdash; ATM &plusmn;8 Strikes</span><span class="pbadge" id="pb4">--</span></h2><div id="ch4"></div>
+      <div class="legend"><i style="background:var(--g)"></i>CE CHANGE OI (17 strikes)<i style="background:var(--r)"></i>PE CHANGE OI (17 strikes)</div></div>
+  </div>
+
   <div class="panel"><h2>OI Buildup &mdash; ATM &plusmn;7 (Long/Short Buildup, Covering, Unwinding)</h2>
     <div class="bias" id="buBias"></div>
     <div class="blog" id="buBiasLog" style="display:none"></div>
@@ -526,6 +533,11 @@ function render() {
   sbars($("sb2"), near8, "ceOC", "peOC", r => ratio(r.peOC, r.ceOC), atm, "CHG PCR");
   pbadge("pb1", near8, "ceOI", "peOI", "OI PCR");
   pbadge("pb2", near8, "ceOC", "peOC", "Chg PCR");
+  const s8 = k => near8.reduce((x, r) => x + r[k], 0);
+  bars($("ch3"), s8("ceOI"), s8("peOI"));
+  bars($("ch4"), s8("ceOC"), s8("peOC"));
+  pbadge("pb3", near8, "ceOI", "peOI", "OI PCR");
+  pbadge("pb4", near8, "ceOC", "peOC", "Chg PCR");
 
   renderBU(near);
   $("cMP").textContent = D.mp ? D.mp + (ok(spot) ? " (" + (D.mp - spot >= 0 ? "+" : "") + Math.round(D.mp - spot) + ")" : "") : "--";
