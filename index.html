@@ -16,13 +16,13 @@ main{padding:12px 14px;max-width:1300px;margin:auto}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:12px}
 .panel h2{margin:0 0 8px;font-size:13px;border-left:3px solid var(--y);padding-left:8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .g{color:var(--g)}.r{color:var(--r)}.y{color:var(--y)}.m{color:var(--mut)}
-#tp{border-width:2px}#tp .big{font-size:46px;font-weight:800;letter-spacing:2px;line-height:1}
+#tp{border-width:2px}#tp .big{font-size:36px;font-weight:800;letter-spacing:2px;line-height:1}
 #tp .top{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
-#tp .box{padding:12px 28px;border-radius:12px;border:2px solid;text-align:center}
-.rows{flex:1;min-width:260px;line-height:1.9}
+#tp .box{padding:8px 20px;border-radius:12px;border:2px solid;text-align:center}
+.rows{flex:1;min-width:260px;line-height:1.6}
 .lv{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:10px}
 .lv div{background:#18223a;border-radius:8px;padding:8px 12px}.lv small{display:block;color:var(--mut);font-size:10.5px;font-weight:700}
-.lv b{font-size:20px}
+.lv b{font-size:16px}.side{margin-left:auto;min-width:230px}.lt{width:100%;font-size:12px;margin-bottom:4px}.lt td{text-align:left!important;padding:2px 8px;border-bottom:1px solid #1a2336}.lt td:first-child{color:var(--mut);width:70px}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:12px}
 .card{background:var(--card);border:1px solid var(--line);border-top:2px solid var(--b);border-radius:8px;padding:6px 10px}
 .card small{color:var(--mut);font-size:10.5px;font-weight:700;text-transform:uppercase}.card div{font-size:18px;font-weight:700}
@@ -33,11 +33,11 @@ th{position:sticky;top:0;background:#1b2438;color:var(--y)}td:nth-child(-n+4),th
 .s{font-weight:700;border-radius:10px;padding:1px 9px;color:#000}
 </style></head><body>
 <header><div><div id="clkD" class="m"></div><div id="clk">--</div></div><h1>NIFTY Trade Dashboard</h1>
-<div><span class="chip" id="status">Loading...</span><span class="chip closed" id="mkt">--</span><span class="chip" id="tData">--</span><button onclick="load();fetchHist()">&#8635; Refresh</button></div></header>
+<div><span class="chip" id="status">Loading...</span><span class="chip closed" id="mkt">--</span><span class="chip" id="tData">--</span><button onclick="load();fetchHist()">&#8635; Refresh</button> <button id="alb" onclick="togAl()">Alert</button></div></header>
 <div id="warn"></div>
 <main>
 <div class="panel" id="tp"><h2><span>TRADE PANEL &mdash; yahi ek final answer</span><span class="m" id="tpT"></span></h2>
-<div class="lv" id="dayB" style="margin:0 0 10px"></div><div class="top"><div class="box" id="tpBox"><div class="big" id="tpSig">--</div><div class="m" id="tpSc"></div></div><div class="rows" id="tpRows"></div></div>
+<div class="lv" id="dayB" style="margin:0 0 10px"></div><div class="top"><div class="box" id="tpBox"><div class="big" id="tpSig">--</div><div class="m" id="tpSc"></div></div><div class="rows" id="tpRows"></div><div class="side"><table id="lvl" class="lt"></table><div id="wr" class="note"></div></div></div>
 <div class="lv"><div><small>RESISTANCE (ATM&plusmn;8 me max CE OI)</small><b class="r" id="lvR">--</b> <span class="m" id="lvRd"></span></div>
 <div><small>SUPPORT (ATM&plusmn;8 me max PE OI)</small><b class="g" id="lvS">--</b> <span class="m" id="lvSd"></span></div></div>
 <div class="note" id="tpN"></div></div>
@@ -63,7 +63,11 @@ PCR_MOVE=0.03, // Chg PCR itna badle tabhi trend maano
 FLOW_MIN=0.25, // CE/PE OI flow ka minimum jhukaav
 PX_MOVE=10,    // price 15 min me itne points chale tabhi confirm
 BEAR=0.6,BULL=1.67; // Chg PCR <=0.6 (call writing 62%+) = bearish trend day | >=1.67 = bullish trend day
-let D=null,HIST=[],selDate=null,lastChanged=null;
+let D=null,HIST=[],selDate=null,lastChanged=null,alertOn=false,lastAl="",AC=null;
+try{alertOn=localStorage.getItem("alOn")==="1";lastAl=localStorage.getItem("lastAl")||""}catch(e){}
+function bl(){$("alb").textContent=alertOn?"\uD83D\uDD14 Alert ON":"\uD83D\uDD15 Alert OFF"}
+function togAl(){alertOn=!alertOn;try{localStorage.setItem("alOn",alertOn?"1":"0")}catch(e){}if(alertOn)beep();bl()}
+function beep(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();[0,.3].forEach(t=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=880;o.connect(g);g.connect(AC.destination);g.gain.value=.2;o.start(AC.currentTime+t);o.stop(AC.currentTime+t+.2)})}catch(e){}if(navigator.vibrate)navigator.vibrate([200,100,200])}
 const $=id=>document.getElementById(id),ok=v=>v!=null&&isFinite(v),num=s=>parseFloat(String(s).replace(/,/g,"").split(/\s/)[0]);
 const fmt=n=>ok(n)?Math.round(n).toLocaleString("en-IN"):"--",sgn=n=>ok(n)?(n>0?"+":"")+fmt(n):"--",f2=v=>ok(v)?v.toFixed(2):"--";
 const cmp=v=>Math.abs(v)>=1e5?(v/1e5).toFixed(1)+"L":Math.abs(v)>=1e3?(v/1e3).toFixed(0)+"k":String(Math.round(v));
@@ -88,7 +92,7 @@ const SC={LONG:["#39ff14","rgba(57,255,20,.12)"],SHORT:["#ff1744","rgba(255,23,6
 
 function near8(){if(!D)return[];let i=D.list.findIndex(r=>r.k===D.atm);if(i<0)i=Math.floor(D.list.length/2);return D.list.slice(Math.max(0,i-8),i+9)}
 function tp(){if(!D||!HIST.length)return;
-const day=HIST[HIST.length-1].d,a=HIST.filter(r=>r.d===day),s=sig(a,a.length-1),n=near8(),sp=D.spot||a[a.length-1].spot;
+const day=HIST[HIST.length-1].d,a=HIST.filter(r=>r.d===day),SG=sigs(a),s=SG[a.length-1],n=near8(),sp=D.spot||a[a.length-1].spot;
 const sup=n.filter(r=>r.k<=sp).sort((x,y)=>y.peOI-x.peOI)[0],res=n.filter(r=>r.k>sp).sort((x,y)=>y.ceOI-x.ceOI)[0];
 $("lvR").textContent=res?res.k:"--";$("lvRd").textContent=res?"("+Math.round(res.k-sp)+" pts upar | CE OI "+cmp(res.ceOI)+")":"";
 $("lvS").textContent=sup?sup.k:"--";$("lvSd").textContent=sup?"("+Math.round(sp-sup.k)+" pts neeche | PE OI "+cmp(sup.peOI)+")":"";
@@ -96,14 +100,21 @@ const L=a[a.length-1],tt=(L.ceOC>0&&L.peOC>0)?L.ceOC+L.peOC:0,cs=tt?L.ceOC/tt*10
 $("dayB").innerHTML=`<div style="grid-column:1/-1"><small>DAY BIAS (poore din ka OI)</small><b class="${bi<0?"r":bi>0?"g":"y"}">${bi<0?"BEARISH TREND DAY":bi>0?"BULLISH TREND DAY":"RANGE / NO CLEAR TREND"}</b> <span class="m">| Call writing ${cs==null?"--":cs.toFixed(0)}% vs Put writing ${cs==null?"--":(100-cs).toFixed(0)}% | Chg PCR ${f2(L.cpcr)} | ${bi?"sirf "+(bi<0?"SHORT":"LONG")+" side trade karo, ulta signal ignore":"range day: level pe chhota trade, trend follow mat karo"}</span></div>`;
 if(!s){$("tpSig").textContent="WAIT";$("tpRows").innerHTML="Data jama ho raha hai (kam se kam "+(LB+1)+" bars chahiye).";return}
 const col=SC[s.lab];$("tpSig").textContent=s.lab;$("tpSig").style.color=col[0];$("tpBox").style.borderColor=col[0];$("tpBox").style.background=col[1];
-$("tpSc").textContent="score "+s.s+" / 3 (2+ = trade)";
+$("tpSc").textContent="score "+s.s+"/3"+(s.lab!=="WAIT"?" | since "+s.tm:s.L0!=="WAIT"?" | "+s.L0+" pending, 1 bar aur chahiye":"");
 const row=(v,txt)=>`<div><b class="${v>0?"g":v<0?"r":"y"}">${v>0?"&#9650;":v<0?"&#9660;":"&#9644;"}</b> ${txt}</div>`;
 $("tpRows").innerHTML=row(s.t,`<b>Chg PCR</b> ${f2(s.p)} &rarr; ${f2(s.c)} (15 min) ${s.t>0?"rising = bullish":s.t<0?"falling = bearish":"flat = koi direction nahi"}`)+
 row(s.fl,`<b>OI flow</b> CE ${sgn(s.dc)} | PE ${sgn(s.dp)} ${s.fl>0?"(call writers nikal rahe / put writing)":s.fl<0?"(call writing / put unwinding)":"(saaf nahi)"}`)+
 row(s.px,`<b>Price</b> 15 min me ${s.m>=0?"+":""}${s.m.toFixed(1)} pts ${s.px?"confirm":"flat"}`);
+let en=sp,sl=null,tg=null;if(s.lab!=="WAIT"&&sup&&res){if(s.lab==="LONG"){sl=sup.k-10;tg=res.k}else{sl=res.k+10;tg=sup.k}}
+if(sl!=null){const rk=Math.abs(en-sl),rw=s.lab==="LONG"?tg-en:en-tg,rr=rk?rw/rk:0,vd=rw<=0?["\u2718 target nahi","r"]:rr>=1.5?["\u2714 layak","g"]:rr>=1?["~ theek","y"]:["\u2718 skip, reward kam","r"];
+$("lvl").innerHTML=`<tr><td>Entry</td><td><b>${(en-5)|0}\u2013${(en+5)|0}</b></td></tr><tr><td>SL</td><td class="r"><b>${sl}</b> (${rk.toFixed(0)} pts)</td></tr><tr><td>Target</td><td class="g"><b>${tg}</b> (${rw.toFixed(0)} pts)</td></tr><tr><td>R : R</td><td><b>1 : ${Math.max(rr,0).toFixed(1)}</b> <b class="${vd[1]}">${vd[0]}</b></td></tr>`}
+else $("lvl").innerHTML='<tr><td colspan="2" class="m">Signal confirm hone pe Entry / SL / Target aayenge</td></tr>';
+const q=sigs(HIST).trades.filter(x=>x.p!=null),wn=q.filter(x=>x.p>0).length,sm=q.reduce((x,y)=>x+y.p,0);
+$("wr").innerHTML=q.length?`<b>Win-rate:</b> ${wn}/${q.length} (${(wn/q.length*100).toFixed(0)}%) | total <b class="${sm>=0?"g":"r"}">${sgn(sm)}</b> pts | ${new Set(HIST.map(r=>r.d)).size} din${q.length<10?' <span class="y">(sample kam)</span>':""}`:"Win-rate: abhi koi trade nahi mila";
+const key=day+s.tm+s.lab;if(s.lab!=="WAIT"&&alertOn&&key!==lastAl&&s.ix>=a.length-2&&$("mkt").textContent==="Market OPEN"){lastAl=key;try{localStorage.setItem("lastAl",key)}catch(e){}beep()}
 let w="";if(s.lab==="LONG"&&res&&res.k-sp<25)w="\u26A0 Resistance "+res.k+" bohot paas hai, wahan rejection ho sakta hai.";
 if(s.lab==="SHORT"&&sup&&sp-sup.k<25)w="\u26A0 Support "+sup.k+" bohot paas hai, wahan bounce ho sakta hai.";
-$("tpN").innerHTML=(s.raw!==s.lab?"<b class='y'>Raw "+s.raw+" tha, par day bias ulta hai = sirf bounce, block kiya.</b> ":"")+(s.lab==="WAIT"?"Teeno signal ek taraf nahi = no trade zone. Wait karo.":"Entry: apne chart pe 5-min candle close ke baad. SL: "+(s.lab==="LONG"?"support":"resistance")+" ke us paar.")+(w?"<br><b class='y'>"+w+"</b>":"")+"<br>Ye filter hai, guarantee nahi. Pehle paper/chhoti qty pe test karo.";
+$("tpN").innerHTML=(s.raw!==s.L0?"<b class='y'>Raw "+s.raw+" tha, par day bias ulta hai = sirf bounce, block kiya.</b> ":"")+(s.lab==="WAIT"?"Teeno signal ek taraf nahi = no trade zone. Wait karo.":"Entry: apne chart pe 5-min candle close ke baad. SL: "+(s.lab==="LONG"?"support":"resistance")+" ke us paar.")+(w?"<br><b class='y'>"+w+"</b>":"")+"<br>Ye filter hai, guarantee nahi. Pehle paper/chhoti qty pe test karo.";
 $("tpT").textContent="Bar: "+a[a.length-1].t.slice(0,5)}
 
 // ---- charts ----
@@ -138,7 +149,15 @@ const fixD=s=>{const m=String(s).match(/^[A-Za-z]{3} ([A-Za-z]{3}) (\d{2}) (\d{4
 async function fetchHist(){try{const j=await(await fetch(API_URL+"?hist=1")).json();HIST=(j.hist||[]).map(r=>({...r,d:fixD(r.d),t:fixT(r.t)}));renderHist();tp()}catch(e){$("hnote").textContent="History load nahi hui: "+e.message}}
 function dayRows(){const dates=[...new Set(HIST.map(r=>r.d))],latest=dates[dates.length-1];if(selDate&&!dates.includes(selDate)&&selDate!=="ALL")selDate=null;
 const cur=selDate||latest;return{dates,latest,cur,a:cur==="ALL"?HIST:HIST.filter(r=>r.d===cur)}}
-function sigs(a){return a.map((r,i)=>{const same=i>=LB&&a[i-LB].d===r.d;return same?sig(a,i):null})}
+// Signal 2 bars lagataar same ho tabhi confirm; exit tab jab WAIT/ulta 2 bars lagataar aaye
+function sigs(a){const o=[],trades=[];let i=0;o.trades=trades;
+while(i<a.length){let j=i;while(j<a.length&&a[j].d===a[i].d)j++;const day=a.slice(i,j),raw=day.map((r,k)=>sig(day,k));let st="WAIT",c=0,sk=-1,cur=null;
+const close=(x,k)=>{x.ex=day[k].spot;x.p=x.dir*(x.ex-x.en)};
+raw.forEach((s,k)=>{const L=s?s.lab:"WAIT",pL=k&&raw[k-1]?raw[k-1].lab:"WAIT";
+if(st==="WAIT"){if(L!=="WAIT"&&L===pL){st=L;sk=k;c=0;cur={d:day[k].d,dir:L==="LONG"?1:-1,en:day[k].spot};trades.push(cur)}}
+else if(L===st)c=0;else if(++c>=2){st="WAIT";c=0;close(cur,k);cur=null}
+o.push(s?{...s,L0:L,lab:st,ix:sk,tm:st==="WAIT"?null:day[sk].t.slice(0,5),en:st==="WAIT"?null:day[sk].spot}:null)});
+if(cur)close(cur,day.length-1);i=j}return o}
 function renderHist(){const{dates,latest,cur,a}=dayRows();if(!a.length)return;
 $("dsel").innerHTML=dates.slice().reverse().map((d,i)=>`<option value="${d}">${d}${i?"":" (Latest)"}</option>`).join("")+'<option value="ALL">All days</option>';$("dsel").value=cur;
 const sg=sigs(a),lab=a.map(r=>r.t.slice(0,5)),dc=sg.map(s=>s?SC[s.lab][0]:"#777");
@@ -165,6 +184,6 @@ $("mkt").textContent=open?"Market OPEN":"Market CLOSED";$("mkt").className="chip
 const age=j.changedAt?(Date.now()-j.changedAt)/60000:null,w=$("warn");
 if(open&&age!==null&&age>STALE_MIN){w.style.display="block";w.textContent="\u26A0 Data stale: "+Math.round(age)+" min se naya data nahi aaya. Signal pe bharosa mat karo."}else w.style.display="none";
 $("status").textContent="Checked "+nowIST().t+" | auto-refresh 30s";render()}catch(e){$("status").textContent="Error: "+e.message}}
-load();fetchHist();setInterval(load,REFRESH_MS);
+bl();load();fetchHist();setInterval(load,REFRESH_MS);
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script></body></html>
