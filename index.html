@@ -37,7 +37,7 @@ th{position:sticky;top:0;background:#1b2438;color:var(--y)}td:nth-child(-n+4),th
 <div id="warn"></div>
 <main>
 <div class="panel" id="tp"><h2><span>TRADE PANEL &mdash; yahi ek final answer</span><span class="m" id="tpT"></span></h2>
-<div class="top"><div class="box" id="tpBox"><div class="big" id="tpSig">--</div><div class="m" id="tpSc"></div></div><div class="rows" id="tpRows"></div></div>
+<div class="lv" id="dayB" style="margin:0 0 10px"></div><div class="top"><div class="box" id="tpBox"><div class="big" id="tpSig">--</div><div class="m" id="tpSc"></div></div><div class="rows" id="tpRows"></div></div>
 <div class="lv"><div><small>RESISTANCE (ATM&plusmn;8 me max CE OI)</small><b class="r" id="lvR">--</b> <span class="m" id="lvRd"></span></div>
 <div><small>SUPPORT (ATM&plusmn;8 me max PE OI)</small><b class="g" id="lvS">--</b> <span class="m" id="lvSd"></span></div></div>
 <div class="note" id="tpN"></div></div>
@@ -60,7 +60,8 @@ const REFRESH_MS=30000,STALE_MIN=10,
 LB=3,          // kitne bars pehle se compare (3 bar = ~15 min)
 PCR_MOVE=0.03, // Chg PCR itna badle tabhi trend maano
 FLOW_MIN=0.25, // CE/PE OI flow ka minimum jhukaav
-PX_MOVE=10;    // price 15 min me itne points chale tabhi confirm
+PX_MOVE=10,    // price 15 min me itne points chale tabhi confirm
+BEAR=0.6,BULL=1.67; // Chg PCR <=0.6 (call writing 62%+) = bearish trend day | >=1.67 = bullish trend day
 let D=null,HIST=[],selDate=null,lastChanged=null;
 const $=id=>document.getElementById(id),ok=v=>v!=null&&isFinite(v),num=s=>parseFloat(String(s).replace(/,/g,"").split(/\s/)[0]);
 const fmt=n=>ok(n)?Math.round(n).toLocaleString("en-IN"):"--",sgn=n=>ok(n)?(n>0?"+":"")+fmt(n):"--",f2=v=>ok(v)?v.toFixed(2):"--";
@@ -79,7 +80,9 @@ if(![c.cpcr,p.cpcr,c.ceOI,p.ceOI,c.peOI,p.peOI,c.spot,p.spot].every(ok)||!(c.spo
 const d=c.cpcr-p.cpcr,t=d>PCR_MOVE?1:d<-PCR_MOVE?-1:0;                       // 1) Chg PCR trend
 const dc=c.ceOI-p.ceOI,dp=c.peOI-p.peOI,f=(dp-dc)/((Math.abs(dp)+Math.abs(dc))||1),fl=f>FLOW_MIN?1:f<-FLOW_MIN?-1:0; // 2) OI flow
 const m=c.spot-p.spot,px=m>PX_MOVE?1:m<-PX_MOVE?-1:0;                        // 3) price confirm
-const s=t+fl+px;return{s,t,fl,px,d,dc,dp,m,p:p.cpcr,c:c.cpcr,lab:s>=2?"LONG":s<=-2?"SHORT":"WAIT"}}
+const s=t+fl+px,raw=s>=2?"LONG":s<=-2?"SHORT":"WAIT",bias=c.cpcr<=BEAR?-1:c.cpcr>=BULL?1:0,
+lab=(bias<0&&raw==="LONG")||(bias>0&&raw==="SHORT")?"WAIT":raw; // day bias ke ulta signal block
+return{s,t,fl,px,d,dc,dp,m,p:p.cpcr,c:c.cpcr,bias,raw,lab}}
 const SC={LONG:["#39ff14","rgba(57,255,20,.12)"],SHORT:["#ff1744","rgba(255,23,68,.14)"],WAIT:["#ffd54f","rgba(255,213,79,.10)"]};
 
 function near8(){if(!D)return[];let i=D.list.findIndex(r=>r.k===D.atm);if(i<0)i=Math.floor(D.list.length/2);return D.list.slice(Math.max(0,i-8),i+9)}
@@ -88,6 +91,8 @@ const day=HIST[HIST.length-1].d,a=HIST.filter(r=>r.d===day),s=sig(a,a.length-1),
 const sup=n.filter(r=>r.k<=sp).sort((x,y)=>y.peOI-x.peOI)[0],res=n.filter(r=>r.k>sp).sort((x,y)=>y.ceOI-x.ceOI)[0];
 $("lvR").textContent=res?res.k:"--";$("lvRd").textContent=res?"("+Math.round(res.k-sp)+" pts upar | CE OI "+cmp(res.ceOI)+")":"";
 $("lvS").textContent=sup?sup.k:"--";$("lvSd").textContent=sup?"("+Math.round(sp-sup.k)+" pts neeche | PE OI "+cmp(sup.peOI)+")":"";
+const L=a[a.length-1],tt=(L.ceOC>0&&L.peOC>0)?L.ceOC+L.peOC:0,cs=tt?L.ceOC/tt*100:null,bi=L.cpcr<=BEAR?-1:L.cpcr>=BULL?1:0;
+$("dayB").innerHTML=`<div style="grid-column:1/-1"><small>DAY BIAS (poore din ka OI)</small><b class="${bi<0?"r":bi>0?"g":"y"}">${bi<0?"BEARISH TREND DAY":bi>0?"BULLISH TREND DAY":"RANGE / NO CLEAR TREND"}</b> <span class="m">| Call writing ${cs==null?"--":cs.toFixed(0)}% vs Put writing ${cs==null?"--":(100-cs).toFixed(0)}% | Chg PCR ${f2(L.cpcr)} | ${bi?"sirf "+(bi<0?"SHORT":"LONG")+" side trade karo, ulta signal ignore":"range day: level pe chhota trade, trend follow mat karo"}</span></div>`;
 if(!s){$("tpSig").textContent="WAIT";$("tpRows").innerHTML="Data jama ho raha hai (kam se kam "+(LB+1)+" bars chahiye).";return}
 const col=SC[s.lab];$("tpSig").textContent=s.lab;$("tpSig").style.color=col[0];$("tpBox").style.borderColor=col[0];$("tpBox").style.background=col[1];
 $("tpSc").textContent="score "+s.s+" / 3 (2+ = trade)";
@@ -97,7 +102,7 @@ row(s.fl,`<b>OI flow</b> CE ${sgn(s.dc)} | PE ${sgn(s.dp)} ${s.fl>0?"(call write
 row(s.px,`<b>Price</b> 15 min me ${s.m>=0?"+":""}${s.m.toFixed(1)} pts ${s.px?"confirm":"flat"}`);
 let w="";if(s.lab==="LONG"&&res&&res.k-sp<25)w="\u26A0 Resistance "+res.k+" bohot paas hai, wahan rejection ho sakta hai.";
 if(s.lab==="SHORT"&&sup&&sp-sup.k<25)w="\u26A0 Support "+sup.k+" bohot paas hai, wahan bounce ho sakta hai.";
-$("tpN").innerHTML=(s.lab==="WAIT"?"Teeno signal ek taraf nahi = no trade zone. Wait karo.":"Entry: apne chart pe 5-min candle close ke baad. SL: "+(s.lab==="LONG"?"support":"resistance")+" ke us paar.")+(w?"<br><b class='y'>"+w+"</b>":"")+"<br>Ye filter hai, guarantee nahi. Pehle paper/chhoti qty pe test karo.";
+$("tpN").innerHTML=(s.raw!==s.lab?"<b class='y'>Raw "+s.raw+" tha, par day bias ulta hai = sirf bounce, block kiya.</b> ":"")+(s.lab==="WAIT"?"Teeno signal ek taraf nahi = no trade zone. Wait karo.":"Entry: apne chart pe 5-min candle close ke baad. SL: "+(s.lab==="LONG"?"support":"resistance")+" ke us paar.")+(w?"<br><b class='y'>"+w+"</b>":"")+"<br>Ye filter hai, guarantee nahi. Pehle paper/chhoti qty pe test karo.";
 $("tpT").textContent="Bar: "+a[a.length-1].t.slice(0,5)}
 
 // ---- charts ----
