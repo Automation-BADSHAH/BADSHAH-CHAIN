@@ -26,7 +26,7 @@ main{padding:12px 14px;max-width:1300px;margin:auto}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:12px}
 .card{background:var(--card);border:1px solid var(--line);border-top:2px solid var(--b);border-radius:8px;padding:6px 10px}
 .card small{color:var(--mut);font-size:10.5px;font-weight:700;text-transform:uppercase}.card div{font-size:18px;font-weight:700}
-svg{width:100%;height:auto;display:block}.sc{overflow-x:auto}.note{color:var(--mut);font-size:11px;margin-top:5px}
+svg{width:100%;height:auto;display:block}.sc{overflow-x:auto}.mini{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.mini>div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px}.mini small{color:var(--mut);font-size:10.5px;font-weight:700;display:flex;justify-content:space-between}.mb{display:flex;align-items:center;gap:6px;margin:3px 0}.mb span{width:20px;font-weight:700;font-size:11px}.mb em{flex:1;display:block}.mb i{display:block;height:10px;border-radius:3px;min-width:2px}.mb b{font-size:12px;min-width:56px;text-align:right}.note{color:var(--mut);font-size:11px;margin-top:5px}
 .wrap{overflow:auto;max-height:420px}table{border-collapse:collapse;width:100%;font-size:11.5px}
 th,td{padding:4px 7px;text-align:right;white-space:nowrap;border-bottom:1px solid #1a2336}
 th{position:sticky;top:0;background:#1b2438;color:var(--y)}td:nth-child(-n+4),th:nth-child(-n+4){text-align:center}
@@ -45,6 +45,7 @@ th{position:sticky;top:0;background:#1b2438;color:var(--y)}td:nth-child(-n+4),th
 <div class="cards"><div class="card"><small>Spot</small><div id="cSpot">--</div></div><div class="card"><small>ATM</small><div class="y" id="cAtm">--</div></div>
 <div class="card"><small>PCR (ATM&plusmn;8 OI)</small><div id="cP1">--</div></div><div class="card"><small>Chg PCR (ATM&plusmn;8)</small><div id="cP2">--</div></div>
 <div class="card"><small>Total PCR</small><div id="cP3">--</div></div></div>
+<div class="mini"><div id="m1"></div><div id="m2"></div></div>
 
 <div class="panel"><h2>Spot &mdash; dot = us time ka signal (hara LONG, laal SHORT, grey WAIT)<span class="m" id="spInfo"></span></h2><div class="sc" id="spC"></div></div>
 <div class="panel"><h2>OI &mdash; ATM &plusmn;8 strikes</h2><div class="sc" id="b1"></div></div>
@@ -127,7 +128,9 @@ function render(){if(!D)return;const n=near8(),S=k=>n.reduce((x,r)=>x+r[k],0),t=
 $("cSpot").textContent=D.spot?D.spot.toFixed(2):"--";$("cAtm").textContent=D.atm||"--";
 const p1=ratio(S("peOI"),S("ceOI")),p2=ratio(S("peOC"),S("ceOC")),p3=ratio(t.peOI,t.ceOI);
 [["cP1",p1],["cP2",p2],["cP3",p3]].forEach(([id,v])=>{$(id).textContent=f2(v);$(id).className=pc(v)});
-sb($("b1"),n,"ceOI","peOI","OI PCR");sb($("b2"),n,"ceOC","peOC","CHG PCR");tp()}
+sb($("b1"),n,"ceOI","peOI","OI PCR");sb($("b2"),n,"ceOC","peOC","CHG PCR");
+mini("m1","TOTAL OI (ATM\u00B18)",S("ceOI"),S("peOI"));mini("m2","TOTAL CHG OI (ATM\u00B18)",S("ceOC"),S("peOC"));tp()}
+function mini(id,t,a,b){const m=Math.max(Math.abs(a),Math.abs(b),1),p=ratio(b,a);$(id).innerHTML=`<small><span>${t}</span><b class="${pc(p)}">PCR ${f2(p)}</b></small>`+[["CE",a,"#39ff14"],["PE",b,"#ff1744"]].map(([n,v,c])=>`<div class="mb"><span>${n}</span><em><i style="width:${Math.abs(v)/m*100}%;background:${c}"></i></em><b>${cmp(v)}</b></div>`).join("")}
 
 // ---- history ----
 const MON={Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
