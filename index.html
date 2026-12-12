@@ -57,8 +57,8 @@ th{position:sticky;top:0;background:#1b2438;color:var(--y)}td:nth-child(-n+4),th
 <script>
 const CFGS=[
 {k:"NIFTY",url:"https://script.google.com/macros/s/AKfycbxLwtapw_RD4T4KQfdLRI3mL2Qq7vopscHbttW3r7vxM7yGwVZoCC0pi4zIS4daNG74zw/exec",h24:false,px:()=>10,dp:0},
-{k:"BTC",url:"https://script.google.com/macros/s/AKfycbzbVNjZeyS4vRn4DHA_mXWElNxGFsKQEg6sBxua6K-iH7tSkpA2TSTmJlGcvxc9tt4z/exec",sym:"BTC",h24:true,px:s=>s*0.0004,dp:0},
-{k:"ETH",url:"https://script.google.com/macros/s/AKfycbzbVNjZeyS4vRn4DHA_mXWElNxGFsKQEg6sBxua6K-iH7tSkpA2TSTmJlGcvxc9tt4z/exec",sym:"ETH",h24:true,px:s=>s*0.0004,dp:1}];
+{k:"BTC",url:"https://script.google.com/macros/s/AKfycbzbVNjZeyS4vRn4DHA_mXWElNxGFsKQEg6sBxua6K-iH7tSkpA2TSTmJlGcvxc9tt4z/exec",asset:"BTC",exp:0,h24:true,px:s=>s*0.0004,dp:0},
+{k:"ETH",url:"https://script.google.com/macros/s/AKfycbzbVNjZeyS4vRn4DHA_mXWElNxGFsKQEg6sBxua6K-iH7tSkpA2TSTmJlGcvxc9tt4z/exec",asset:"ETH",exp:0,h24:true,px:s=>s*0.0004,dp:1}];
 const DASH={};
 function makeDash(K,CFG){
 
@@ -69,8 +69,15 @@ PCR_MOVE=0.02, // OI bias itna badle tabhi trend maano (scale -1..+1)
 FLOW_MIN=0.25, // CE/PE OI flow ka minimum jhukaav
 PX_MOVE=10,    // price 15 min me itne points chale tabhi confirm
 BEAR=-0.25,BULL=0.25; // OI bias <=-0.25 (call side 62%+) = bearish trend day | >=+0.25 (put side 62%+) = bullish trend day
-async function getJ(h){const u=CFG.url+(CFG.sym?"?sym="+CFG.sym+(h?"&hist=1":""):(h?"?hist=1":"")),j=await(await fetch(u)).json();
-if(CFG.sym){const k=Object.keys(j).find(x=>x.toUpperCase()===CFG.sym);if(k&&j[k]&&typeof j[k]==="object")return j[k]}return j}
+let DC=null;
+async function getJ(h){
+if(!CFG.asset){return await(await fetch(CFG.url+(h?"?hist=1":""))).json()}
+if(!DC||Date.now()-DC.t>8000)DC={t:Date.now(),p:fetch(CFG.url+"?asset="+CFG.asset+"&exp="+(CFG.exp||0)).then(r=>r.json())};
+const j=await DC.p,H=j.hist||[],hs=H.filter(r=>r.ceOC!=null&&r.peOC!=null&&r.spot>0).map(r=>({d:istD(r.ts),t:istT(r.ts),spot:r.spot,atm:r.atm,ceOI:r.ceOI,peOI:r.peOI,ceOC:r.ceOC,peOC:r.peOC,pcr:r.pcr,cpcr:r.ceOC>0?r.peOC/r.ceOC:null}));
+if(h)return{hist:hs};
+if(!j.rows||!j.rows.length)return j;
+const lh=H[H.length-1],sm=String(j.title||"").match(/Spot (\d+)/);
+return{rows:[["a","b","c","d","e","","f","g","h","i","j"]].concat(j.rows.map(r=>[r[0],r[1],r[2],0,r[3],r[5],r[7],0,r[8],r[9],r[10]])),spot:lh?lh.spot:sm?+sm[1]:null,changedAt:lh?lh.ts:null,expiry:j.expiry,updated:j.updated}}
 const tabSig=l=>{const e=document.getElementById("tab-"+K+"-s");if(e){e.textContent=l;e.style.color=SC[l][0]}};
 let D=null,HIST=[],selDate=null,lastChanged=null,alertOn=false,lastAl="",AC=null,WL=null,
 NTFY=""; // optional: ntfy app ka topic naam daalo (phone pe ntfy app se bhi push aayega, par page khula hona chahiye)
@@ -211,7 +218,7 @@ const ist=new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Kolkata"}))
 $("mkt").textContent=open?"Market OPEN":"Market CLOSED";$("mkt").className="chip "+(open?"open":"closed");
 const age=j.changedAt?(Date.now()-j.changedAt)/60000:null,w=$("warn");
 if(open&&age!==null&&age>STALE_MIN){w.style.display="block";w.textContent="\u26A0 Data stale: "+Math.round(age)+" min se naya data nahi aaya. Signal pe bharosa mat karo."}else w.style.display="none";
-$("status").textContent="Checked "+nowIST().t+" | auto-refresh 30s";render()}catch(e){$("status").textContent="Error: "+e.message}}
+$("status").textContent="Checked "+nowIST().t+" | auto-refresh 30s"+(j.expiry?" | Exp "+j.expiry:"");render()}catch(e){$("status").textContent="Error: "+e.message}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){load();fetchHist();if(alertOn&&navigator.wakeLock)navigator.wakeLock.request("screen").then(l=>WL=l).catch(()=>{})}});
 bl();load();fetchHist();setInterval(load,REFRESH_MS);
 return{load,fetchHist,togAl,dl,setDate:v=>{selDate=v;renderHist()}}
