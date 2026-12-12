@@ -27,7 +27,7 @@ main{padding:12px 14px;max-width:1300px;margin:auto}
 .card{background:var(--card);border:1px solid var(--line);border-top:2px solid var(--b);border-radius:8px;padding:6px 10px}
 .card small{color:var(--mut);font-size:10.5px;font-weight:700;text-transform:uppercase}.card div{font-size:18px;font-weight:700}
 svg{width:100%;height:auto;display:block}.sc{overflow-x:auto}.mini{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.mini>div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px}.mini small{color:var(--mut);font-size:10.5px;font-weight:700;display:flex;justify-content:space-between}.mb{display:flex;align-items:center;gap:6px;margin:3px 0}.mb span{width:20px;font-weight:700;font-size:11px}.mb em{flex:1;display:block}.mb i{display:block;height:10px;border-radius:3px;min-width:2px}.mb b{font-size:12px;min-width:56px;text-align:right}.note{color:var(--mut);font-size:11px;margin-top:5px}
-.wrap{overflow:auto;max-height:420px}table{border-collapse:collapse;width:100%;font-size:11.5px}
+.wrap{overflow-x:hidden;overflow-y:auto;max-height:420px}#hist{font-size:10px}#hist th,#hist td{padding:3px 3px;text-align:right}#hist td:first-child,#hist th:first-child{text-align:left}.dt{display:none}.dt.x{display:table-row}.dt td{text-align:left!important;color:var(--mut);background:#151d30;line-height:1.6}#hist td{line-height:1.3}#hist tr[onclick]{cursor:pointer}#hist .s{padding:0 5px;font-size:9.5px}table{border-collapse:collapse;width:100%;font-size:11.5px}
 th,td{padding:4px 7px;text-align:right;white-space:nowrap;border-bottom:1px solid #1a2336}
 th{position:sticky;top:0;background:#1b2438;color:var(--y)}td:nth-child(-n+4),th:nth-child(-n+4){text-align:center}
 .s{font-weight:700;border-radius:10px;padding:1px 9px;color:#000}
@@ -59,14 +59,18 @@ const API_URL="https://script.google.com/macros/s/AKfycbxLwtapw_RD4T4KQfdLRI3mL2
 const REFRESH_MS=30000,STALE_MIN=10,
 // ---- SIGNAL SETTINGS (yahan badlo) ----
 LB=3,          // kitne bars pehle se compare (3 bar = ~15 min)
-PCR_MOVE=0.03, // Chg PCR itna badle tabhi trend maano
+PCR_MOVE=0.02, // OI bias itna badle tabhi trend maano (scale -1..+1)
 FLOW_MIN=0.25, // CE/PE OI flow ka minimum jhukaav
 PX_MOVE=10,    // price 15 min me itne points chale tabhi confirm
-BEAR=0.6,BULL=1.67; // Chg PCR <=0.6 (call writing 62%+) = bearish trend day | >=1.67 = bullish trend day
-let D=null,HIST=[],selDate=null,lastChanged=null,alertOn=false,lastAl="",AC=null;
+BEAR=-0.25,BULL=0.25; // OI bias <=-0.25 (call side 62%+) = bearish trend day | >=+0.25 (put side 62%+) = bullish trend day
+let D=null,HIST=[],selDate=null,lastChanged=null,alertOn=false,lastAl="",AC=null,WL=null,
+NTFY=""; // optional: ntfy app ka topic naam daalo (phone pe ntfy app se bhi push aayega, par page khula hona chahiye)
 try{alertOn=localStorage.getItem("alOn")==="1";lastAl=localStorage.getItem("lastAl")||""}catch(e){}
-function bl(){$("alb").textContent=alertOn?"\uD83D\uDD14 Alert ON":"\uD83D\uDD15 Alert OFF"}
-function togAl(){alertOn=!alertOn;try{localStorage.setItem("alOn",alertOn?"1":"0")}catch(e){}if(alertOn)beep();bl()}
+function bl(){const nb="Notification"in window&&Notification.permission==="denied"?" (notif blocked)":"";$("alb").textContent=(alertOn?"\uD83D\uDD14 Alert ON":"\uD83D\uDD15 Alert OFF")+nb}
+function togAl(){alertOn=!alertOn;try{localStorage.setItem("alOn",alertOn?"1":"0")}catch(e){}
+if(alertOn){beep();try{if("Notification"in window&&Notification.permission==="default")Notification.requestPermission().then(bl);if(navigator.wakeLock)navigator.wakeLock.request("screen").then(l=>WL=l).catch(()=>{})}catch(e){}}else{try{WL&&WL.release()}catch(e){}}bl()}
+function notify(t,b){try{if(!("Notification"in window)||Notification.permission!=="granted")return;
+if(navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>r.showNotification(t,{body:b,icon:"apple-touch-icon.png",tag:"sig",renotify:true,vibrate:[200,100,200]}));else new Notification(t,{body:b})}catch(e){}}
 function beep(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();[0,.3].forEach(t=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=880;o.connect(g);g.connect(AC.destination);g.gain.value=.2;o.start(AC.currentTime+t);o.stop(AC.currentTime+t+.2)})}catch(e){}if(navigator.vibrate)navigator.vibrate([200,100,200])}
 const $=id=>document.getElementById(id),ok=v=>v!=null&&isFinite(v),num=s=>parseFloat(String(s).replace(/,/g,"").split(/\s/)[0]);
 const fmt=n=>ok(n)?Math.round(n).toLocaleString("en-IN"):"--",sgn=n=>ok(n)?(n>0?"+":"")+fmt(n):"--",f2=v=>ok(v)?v.toFixed(2):"--";
@@ -77,17 +81,30 @@ setInterval(()=>{const d=new Date(),z={timeZone:"Asia/Kolkata"};$("clkD").textCo
 
 function parse(rows){let si=rows[0].indexOf("");if(si<0)si=5;const o=[];
 rows.slice(1).forEach(r=>{const k=num(r[si]);if(!isFinite(k))return;const g=i=>{const v=num(r[si+i]);return isFinite(v)?v:0};
-const d={k,ceOI:g(-5),ceOC:g(-4),peOC:g(4),peOI:g(5)};if(d.ceOI+d.peOI===0)return;o.push(d)});return o.sort((a,b)=>a.k-b.k)}
+const d={k,ceOI:g(-5),ceOC:g(-4),ceL:g(-1),peL:g(1),peOC:g(4),peOI:g(5)};if(d.ceOI+d.peOI===0)return;o.push(d)});return o.sort((a,b)=>a.k-b.k)}
 
 // ---- SIGNAL ENGINE: 3 cheezein, teeno same taraf = trade, warna WAIT ----
+// OI bias = (PE Chg OI - CE Chg OI) / (|PE|+|CE|): -1..+1, negative Chg OI (unwinding) bhi sahi handle hota hai (PCR ratio yahan toot jata tha)
+const bs=r=>{const x=Math.abs(r.peOC)+Math.abs(r.ceOC);return x?(r.peOC-r.ceOC)/x:0};
+const istD=ms=>new Date(ms).toLocaleDateString("en-GB",{timeZone:"Asia/Kolkata",day:"2-digit",month:"short",year:"numeric"}),istT=ms=>new Date(ms).toLocaleTimeString("en-GB",{timeZone:"Asia/Kolkata"});
+let LTPL=[];try{LTPL=JSON.parse(localStorage.getItem("nifty_atm_ltp_v1")||"[]")}catch(e){}
+function recLtp(ms){if(!D||!ms)return;const r=D.list.find(x=>x.k===D.atm);if(!r||(LTPL.length&&LTPL[LTPL.length-1].ms===ms))return;
+LTPL.push({ms,d:istD(ms),t:istT(ms),k:D.atm,ce:r.ceL,pe:r.peL});LTPL=LTPL.slice(-1500);try{localStorage.setItem("nifty_atm_ltp_v1",JSON.stringify(LTPL))}catch(e){}}
+const sod=t=>{const m=String(t).match(/(\d{2}):(\d{2}):(\d{2})/);return m?+m[1]*3600+ +m[2]*60+ +m[3]:NaN};
+function ltpFor(r){if(ok(r.aCeL)||ok(r.aPeL))return{c:r.aCeL,p:r.aPeL};const t=sod(r.t);if(!isFinite(t))return null;let b=null,bd=240;
+LTPL.forEach(x=>{if(x.d!==r.d)return;const d=Math.abs(sod(x.t)-t);if(d<=bd){bd=d;b=x}});return b?{c:b.ce,p:b.pe}:null}
+const mvc=(r,p)=>{if(!p)return null;const f=(c,q)=>c===0&&q===0?["same",0]:(c>=q?["CALL",c]:["PUT",q]);return[f(r.ceOI-p.ceOI,r.peOI-p.peOI),f(r.ceOC-p.ceOC,r.peOC-p.peOC)]};
+const mvx=x=>x[1]>0?x[0]+" +"+Math.round(x[1]):x[0]==="same"?"same":"Dono ghate";
+const mvH=m=>!m?"--":m.map((x,i)=>(i?"Chg OI":"OI")+": "+(x[1]>0?`<b class="${x[0]==="CALL"?"g":"r"}">${x[0]}\u2191 ${sc(x[1])}</b>`:mvx(x))).join(" | "),mvT=m=>!m?"":m.map((x,i)=>(i?"Chg OI":"OI")+": "+mvx(x)).join(" | ");
+const dayLab=r=>{const b=bs(r);return b>=BULL?"BULL":b<=BEAR?"BEAR":"RANGE"},sc=v=>(v>0?"+":"")+cmp(v);
 function sig(a,i){if(i<LB)return null;const c=a[i],p=a[i-LB];
-if(![c.cpcr,p.cpcr,c.ceOI,p.ceOI,c.peOI,p.peOI,c.spot,p.spot].every(ok)||!(c.spot>0)||!(p.spot>0))return null;
-const d=c.cpcr-p.cpcr,t=d>PCR_MOVE?1:d<-PCR_MOVE?-1:0;                       // 1) Chg PCR trend
+if(![c.ceOC,c.peOC,p.ceOC,p.peOC,c.ceOI,p.ceOI,c.peOI,p.peOI,c.spot,p.spot].every(ok)||!(c.spot>0)||!(p.spot>0))return null;
+const d=bs(c)-bs(p),t=d>PCR_MOVE?1:d<-PCR_MOVE?-1:0;                       // 1) Chg PCR trend
 const dc=c.ceOI-p.ceOI,dp=c.peOI-p.peOI,f=(dp-dc)/((Math.abs(dp)+Math.abs(dc))||1),fl=f>FLOW_MIN?1:f<-FLOW_MIN?-1:0; // 2) OI flow
 const m=c.spot-p.spot,px=m>PX_MOVE?1:m<-PX_MOVE?-1:0;                        // 3) price confirm
-const s=t+fl+px,raw=s>=2?"LONG":s<=-2?"SHORT":"WAIT",bias=c.cpcr<=BEAR?-1:c.cpcr>=BULL?1:0,
+const s=t+fl+px,raw=s>=2?"LONG":s<=-2?"SHORT":"WAIT",bias=bs(c)<=BEAR?-1:bs(c)>=BULL?1:0,
 lab=(bias<0&&raw==="LONG")||(bias>0&&raw==="SHORT")?"WAIT":raw; // day bias ke ulta signal block
-return{s,t,fl,px,d,dc,dp,m,p:p.cpcr,c:c.cpcr,bias,raw,lab}}
+return{s,t,fl,px,d,dc,dp,m,p:bs(p),c:bs(c),bias,raw,lab}}
 const SC={LONG:["#39ff14","rgba(57,255,20,.12)"],SHORT:["#ff1744","rgba(255,23,68,.14)"],WAIT:["#ffd54f","rgba(255,213,79,.10)"]};
 
 function near8(){if(!D)return[];let i=D.list.findIndex(r=>r.k===D.atm);if(i<0)i=Math.floor(D.list.length/2);return D.list.slice(Math.max(0,i-8),i+9)}
@@ -96,13 +113,13 @@ const day=HIST[HIST.length-1].d,a=HIST.filter(r=>r.d===day),SG=sigs(a),s=SG[a.le
 const sup=n.filter(r=>r.k<=sp).sort((x,y)=>y.peOI-x.peOI)[0],res=n.filter(r=>r.k>sp).sort((x,y)=>y.ceOI-x.ceOI)[0];
 $("lvR").textContent=res?res.k:"--";$("lvRd").textContent=res?"("+Math.round(res.k-sp)+" pts upar | CE OI "+cmp(res.ceOI)+")":"";
 $("lvS").textContent=sup?sup.k:"--";$("lvSd").textContent=sup?"("+Math.round(sp-sup.k)+" pts neeche | PE OI "+cmp(sup.peOI)+")":"";
-const L=a[a.length-1],tt=(L.ceOC>0&&L.peOC>0)?L.ceOC+L.peOC:0,cs=tt?L.ceOC/tt*100:null,bi=L.cpcr<=BEAR?-1:L.cpcr>=BULL?1:0;
-$("dayB").innerHTML=`<div style="grid-column:1/-1"><small>DAY BIAS (poore din ka OI)</small><b class="${bi<0?"r":bi>0?"g":"y"}">${bi<0?"BEARISH TREND DAY":bi>0?"BULLISH TREND DAY":"RANGE / NO CLEAR TREND"}</b> <span class="m">| Call writing ${cs==null?"--":cs.toFixed(0)}% vs Put writing ${cs==null?"--":(100-cs).toFixed(0)}% | Chg PCR ${f2(L.cpcr)} | ${bi?"sirf "+(bi<0?"SHORT":"LONG")+" side trade karo, ulta signal ignore":"range day: level pe chhota trade, trend follow mat karo"}</span></div>`;
+const L=a[a.length-1],b=bs(L),bi=b<=BEAR?-1:b>=BULL?1:0,ps=(1+b)*50,nt=(L.ceOC<0?" | call UNWINDING":"")+(L.peOC<0?" | put UNWINDING":"");
+$("dayB").innerHTML=`<div style="grid-column:1/-1"><small>DAY BIAS (poore din ka OI)</small><b class="${bi<0?"r":bi>0?"g":"y"}">${bi<0?"BEARISH TREND DAY":bi>0?"BULLISH TREND DAY":"RANGE / NO CLEAR TREND"}</b> <span class="m">| Put side ${ps.toFixed(0)}% vs Call side ${(100-ps).toFixed(0)}%${nt} | ${bi?"sirf "+(bi<0?"SHORT":"LONG")+" side trade karo, ulta signal ignore":"range day: level pe chhota trade, trend follow mat karo"}</span></div>`;
 if(!s){$("tpSig").textContent="WAIT";$("tpRows").innerHTML="Data jama ho raha hai (kam se kam "+(LB+1)+" bars chahiye).";return}
 const col=SC[s.lab];$("tpSig").textContent=s.lab;$("tpSig").style.color=col[0];$("tpBox").style.borderColor=col[0];$("tpBox").style.background=col[1];
 $("tpSc").textContent="score "+s.s+"/3"+(s.lab!=="WAIT"?" | since "+s.tm:s.L0!=="WAIT"?" | "+s.L0+" pending, 1 bar aur chahiye":"");
 const row=(v,txt)=>`<div><b class="${v>0?"g":v<0?"r":"y"}">${v>0?"&#9650;":v<0?"&#9660;":"&#9644;"}</b> ${txt}</div>`;
-$("tpRows").innerHTML=row(s.t,`<b>Chg PCR</b> ${f2(s.p)} &rarr; ${f2(s.c)} (15 min) ${s.t>0?"rising = bullish":s.t<0?"falling = bearish":"flat = koi direction nahi"}`)+
+$("tpRows").innerHTML=row(s.t,`<b>OI bias</b> ${(s.p*100).toFixed(0)}% &rarr; ${(s.c*100).toFixed(0)}% (15 min, +ve = put side) ${s.t>0?"rising = bullish":s.t<0?"falling = bearish":"flat = koi direction nahi"}`)+
 row(s.fl,`<b>OI flow</b> CE ${sgn(s.dc)} | PE ${sgn(s.dp)} ${s.fl>0?"(call writers nikal rahe / put writing)":s.fl<0?"(call writing / put unwinding)":"(saaf nahi)"}`)+
 row(s.px,`<b>Price</b> 15 min me ${s.m>=0?"+":""}${s.m.toFixed(1)} pts ${s.px?"confirm":"flat"}`);
 let en=sp,sl=null,tg=null;if(s.lab!=="WAIT"&&sup&&res){if(s.lab==="LONG"){sl=sup.k-10;tg=res.k}else{sl=res.k+10;tg=sup.k}}
@@ -111,7 +128,8 @@ $("lvl").innerHTML=`<tr><td>Entry</td><td><b>${(en-5)|0}\u2013${(en+5)|0}</b></t
 else $("lvl").innerHTML='<tr><td colspan="2" class="m">Signal confirm hone pe Entry / SL / Target aayenge</td></tr>';
 const q=sigs(HIST).trades.filter(x=>x.p!=null),wn=q.filter(x=>x.p>0).length,sm=q.reduce((x,y)=>x+y.p,0);
 $("wr").innerHTML=q.length?`<b>Win-rate:</b> ${wn}/${q.length} (${(wn/q.length*100).toFixed(0)}%) | total <b class="${sm>=0?"g":"r"}">${sgn(sm)}</b> pts | ${new Set(HIST.map(r=>r.d)).size} din${q.length<10?' <span class="y">(sample kam)</span>':""}`:"Win-rate: abhi koi trade nahi mila";
-const key=day+s.tm+s.lab;if(s.lab!=="WAIT"&&alertOn&&key!==lastAl&&s.ix>=a.length-2&&$("mkt").textContent==="Market OPEN"){lastAl=key;try{localStorage.setItem("lastAl",key)}catch(e){}beep()}
+const key=day+s.tm+s.lab;if(s.lab!=="WAIT"&&alertOn&&key!==lastAl&&s.ix>=a.length-2&&$("mkt").textContent==="Market OPEN"){lastAl=key;try{localStorage.setItem("lastAl",key)}catch(e){}beep();const nb=s.lab+" confirm "+s.tm+" | Spot "+sp.toFixed(0)+(sl!=null?" | SL "+sl+" | Target "+tg:"");notify("NIFTY "+s.lab,nb);
+if(NTFY)fetch("https://ntfy.sh/"+encodeURIComponent(NTFY),{method:"POST",body:nb,headers:{Title:"NIFTY "+s.lab}}).catch(()=>{})}
 let w="";if(s.lab==="LONG"&&res&&res.k-sp<25)w="\u26A0 Resistance "+res.k+" bohot paas hai, wahan rejection ho sakta hai.";
 if(s.lab==="SHORT"&&sup&&sp-sup.k<25)w="\u26A0 Support "+sup.k+" bohot paas hai, wahan bounce ho sakta hai.";
 $("tpN").innerHTML=(s.raw!==s.L0?"<b class='y'>Raw "+s.raw+" tha, par day bias ulta hai = sirf bounce, block kiya.</b> ":"")+(s.lab==="WAIT"?"Teeno signal ek taraf nahi = no trade zone. Wait karo.":"Entry: apne chart pe 5-min candle close ke baad. SL: "+(s.lab==="LONG"?"support":"resistance")+" ke us paar.")+(w?"<br><b class='y'>"+w+"</b>":"")+"<br>Ye filter hai, guarantee nahi. Pehle paper/chhoti qty pe test karo.";
@@ -164,13 +182,15 @@ const sg=sigs(a),lab=a.map(r=>r.t.slice(0,5)),dc=sg.map(s=>s?SC[s.lab][0]:"#777"
 lc($("spC"),lab,[{v:a.map(r=>r.spot>0?r.spot:null),c:"#ffd54f"}],dc);
 lc($("oiC"),lab,[{v:a.map(r=>r.ceOI),c:"#39ff14"},{v:a.map(r=>r.peOI),c:"#ff1744"}]);
 const l=a[a.length-1];$("spInfo").textContent="Open "+(a.find(r=>r.spot>0)||{spot:0}).spot.toFixed(2)+" \u2192 Abhi "+(+l.spot).toFixed(2);
-let h="<tr><th>#</th><th>Date</th><th>Time</th><th>Spot</th><th>CE OI</th><th>CE Chg</th><th>PE OI</th><th>PE Chg</th><th>Chg PCR</th><th>Signal</th></tr>";
-a.map((r,i)=>[r,i]).reverse().forEach(([r,i])=>{const s=sg[i],c=s?SC[s.lab][0]:"#555";
-h+=`<tr><td>${i+1}</td><td>${r.d}</td><td>${r.t}</td><td>${r.spot>0?(+r.spot).toFixed(2):"--"}</td><td class="g">${fmt(r.ceOI)}</td><td>${sgn(r.ceOC)}</td><td class="r">${fmt(r.peOI)}</td><td>${sgn(r.peOC)}</td><td class="${pc(r.cpcr)}">${f2(r.cpcr)}</td><td><span class="s" style="background:${c}">${s?s.lab:"--"}</span></td></tr>`});
-$("hist").innerHTML=h;$("hnote").textContent="Records: "+a.length+" | Signal har bar pe wahi 3-rule (Chg PCR trend + OI flow + price) se nikla, taaki purane din pe check kar sako.";
+const DC={BULL:"g",BEAR:"r",RANGE:"y"};
+let h="<tr><th>#<br>Date</th><th>Time<br>Spot</th><th>ATM</th><th>CE OI<br>Chg</th><th>PE OI<br>Chg</th><th>PCR<br>Chg PCR</th><th>ATM PCR<br>ATM Chg</th><th>Bias</th><th>Signal</th><th>Day</th></tr>";
+a.map((r,i)=>[r,i]).reverse().forEach(([r,i])=>{const q=sg[i],c=q?SC[q.lab][0]:"#555",dd=dayLab(r),b=bs(r),lt=ltpFor(r),mv=mvc(r,i>0&&a[i-1].d===r.d?a[i-1]:null);
+h+=`<tr onclick="this.nextElementSibling.classList.toggle('x')"><td>${i+1}<br>${r.d.slice(0,6)}</td><td>${r.t}<br>${r.spot>0?(+r.spot).toFixed(2):"--"}</td><td class="y"><b>${r.atm||"--"}</b></td><td class="g">${cmp(r.ceOI)}<br><span class="${r.ceOC>=0?"g":"r"}">${sc(r.ceOC)}</span></td><td class="r">${cmp(r.peOI)}<br><span class="${r.peOC>=0?"g":"r"}">${sc(r.peOC)}</span></td><td>${f2(r.pcr)}<br>${f2(r.cpcr)}</td><td>${f2(r.apcr)}<br>${f2(r.acpcr)}</td><td class="${b>=0?"g":"r"}">${(b*100).toFixed(0)}%</td><td><span class="s" style="background:${c}">${q?q.lab:"--"}</span></td><td class="${DC[dd]}"><b>${dd}</b></td></tr><tr class="dt"><td colspan="10">ATM CE Vol <b>${fmt(r.aCeV)}</b> | ATM PE Vol <b>${fmt(r.aPeV)}</b> | CE LTP <b>${lt?f2(lt.c):"--"}</b> | PE LTP <b>${lt?f2(lt.p):"--"}</b><br>${mvH(mv)}</td></tr>`});
+$("hist").innerHTML=h;$("hnote").textContent="Records: "+a.length+" | Row pe tap karo = ATM CE/PE Vol, LTP (browser me jama hota hai, page khula ho tab), OI MOVE dikhega. Bias = OI bias (+ve put side). Signal = panel ka confirm hua decision. Day = us bar pe poore din ka bias (BULL/BEAR/RANGE). Purane din ke liye bhi wahi rule se nikalta hai.";
 const n=HIST.length;$("tData").textContent="Data: "+HIST[n-1].d+" "+HIST[n-1].t}
-function dl(){const{a,cur}=dayRows(),sg=sigs(a);let c="Date,Time,Spot,ATM,CE OI,CE Chg OI,PE OI,PE Chg OI,PCR,Chg OI PCR,Signal\n";
-a.forEach((r,i)=>c+=[r.d,r.t,r.spot>0?(+r.spot).toFixed(2):"",r.atm,r.ceOI,r.ceOC,r.peOI,r.peOC,f2(r.pcr),f2(r.cpcr),sg[i]?sg[i].lab:""].join(",")+"\n");
+function dl(){const{a,cur}=dayRows(),sg=sigs(a);let c="Date,Time,Spot,ATM,CE OI,CE Chg OI,ATM CE Vol,ATM CE LTP,OI Move,PE OI,PE Chg OI,ATM PE Vol,ATM PE LTP,PCR,Chg OI PCR,ATM OI PCR,ATM Chg PCR,Signal,Day Bias\n";
+a.forEach((r,i)=>{const lt=ltpFor(r),mv=mvT(mvc(r,i>0&&a[i-1].d===r.d?a[i-1]:null));
+c+=[r.d,r.t,r.spot>0?(+r.spot).toFixed(2):"",r.atm,r.ceOI,r.ceOC,r.aCeV??"",lt?f2(lt.c):"",'"'+mv+'"',r.peOI,r.peOC,r.aPeV??"",lt?f2(lt.p):"",f2(r.pcr),f2(r.cpcr),f2(r.apcr),f2(r.acpcr),sg[i]?sg[i].lab:"",dayLab(r)].join(",")+"\n"});
 const x=document.createElement("a");x.href=URL.createObjectURL(new Blob([c],{type:"text/csv"}));x.download="pcr_history_"+String(cur).replace(/\s+/g,"_")+".csv";x.click()}
 
 // ---- load ----
@@ -178,12 +198,13 @@ async function load(){try{const j=await(await fetch(API_URL)).json();if(!j.rows|
 const list=parse(j.rows);if(!list.length){$("status").textContent="Valid rows nahi mili.";return}
 const sp=ok(j.spot)&&j.spot>0?j.spot:null,t={ceOI:0,peOI:0,ceOC:0,peOC:0};let atm=null,bd=1e9;
 list.forEach(r=>{t.ceOI+=r.ceOI;t.peOI+=r.peOI;t.ceOC+=r.ceOC;t.peOC+=r.peOC;if(sp){const d=Math.abs(r.k-sp);if(d<bd){bd=d;atm=r.k}}});
-D={list,spot:sp,atm,t};if(j.changedAt&&j.changedAt!==lastChanged){lastChanged=j.changedAt;fetchHist()}
+D={list,spot:sp,atm,t};if(j.changedAt&&j.changedAt!==lastChanged){lastChanged=j.changedAt;recLtp(j.changedAt);fetchHist()}
 const ist=new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Kolkata"})),m=ist.getHours()*60+ist.getMinutes(),wd=ist.getDay(),open=wd>=1&&wd<=5&&m>=555&&m<=930;
 $("mkt").textContent=open?"Market OPEN":"Market CLOSED";$("mkt").className="chip "+(open?"open":"closed");
 const age=j.changedAt?(Date.now()-j.changedAt)/60000:null,w=$("warn");
 if(open&&age!==null&&age>STALE_MIN){w.style.display="block";w.textContent="\u26A0 Data stale: "+Math.round(age)+" min se naya data nahi aaya. Signal pe bharosa mat karo."}else w.style.display="none";
 $("status").textContent="Checked "+nowIST().t+" | auto-refresh 30s";render()}catch(e){$("status").textContent="Error: "+e.message}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){load();fetchHist();if(alertOn&&navigator.wakeLock)navigator.wakeLock.request("screen").then(l=>WL=l).catch(()=>{})}});
 bl();load();fetchHist();setInterval(load,REFRESH_MS);
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script></body></html>
