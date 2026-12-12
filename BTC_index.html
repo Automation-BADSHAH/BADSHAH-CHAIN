@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crypto Option Trade Dashboard</title>
+<style>
+:root{--bg:#0b0f17;--card:#121826;--line:#243049;--tx:#e6ebf5;--mut:#9fc4ff;--g:#39ff14;--r:#ff1744;--y:#ffd54f;--b:#4fc3f7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:13px Segoe UI,Arial,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 16px;background:#10203f;border-bottom:2px solid var(--b)}
+h1{margin:0;font-size:19px;color:var(--g)}button,select{background:#1b2438;color:var(--tx);border:1px solid var(--line);border-radius:5px;padding:4px 10px;cursor:pointer}
+main{max-width:1300px;margin:auto;padding:12px}.p{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:12px;overflow-x:auto}
+h2{margin:0 0 8px;font-size:13px;border-left:3px solid var(--y);padding-left:8px}.g{color:var(--g)}.r{color:var(--r)}.y{color:var(--y)}.m{color:var(--mut)}
+#tp{display:flex;gap:18px;flex-wrap:wrap;align-items:center}#box{border:2px solid var(--y);border-radius:12px;padding:8px 22px;text-align:center}#sig{font-size:36px;font-weight:800}
+#why{flex:1;min-width:240px;line-height:1.7}#lvl{line-height:1.7;min-width:190px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:12px}
+.cards div{background:var(--card);border:1px solid var(--line);border-top:2px solid var(--b);border-radius:8px;padding:6px 10px;color:var(--mut);font-size:11px}
+.cards b{display:block;font-size:18px;color:var(--tx)}svg{width:100%;min-width:620px;height:auto;display:block}
+table{width:100%;border-collapse:collapse;font-size:11.5px}td,th{padding:4px 6px;text-align:right;border-bottom:1px solid #1a2336;white-space:nowrap}th{color:var(--y);background:#1b2438;position:sticky;top:0}
+#warn{color:#ff8a9b;text-align:center;font-weight:600;margin-bottom:8px}
+</style></head><body>
+<header><h1>Crypto Option Trade Dashboard</h1>
+<div><select id="as"><option>BTC</option><option>ETH</option></select> <select id="ex"><option value="0">T</option><option value="1">T+1</option><option value="2">T+2</option></select> <button id="ref">Refresh</button> <button id="al">Alert off</button> <button id="csv">Download CSV</button></div>
+<div id="st" class="m">Loading…</div></header>
+<main>
+<div id="warn"></div>
+<div class="p" id="tp"><div id="box"><div id="sig">--</div><div class="m" id="sc"></div></div><div id="why"></div><div id="lvl"></div></div>
+<div class="cards" id="cards"></div>
+<div class="p"><h2>Spot (hara LONG, laal SHORT, grey WAIT)</h2><div id="c1"></div></div>
+<div class="p"><h2>OI, ATM ±8 (hara CE, laal PE)</h2><div id="c2"></div></div>
+<div class="p"><h2>Change in OI $ 6h, ATM ±8</h2><div id="c3"></div></div>
+<div class="p"><h2>CE vs PE total OI trend</h2><div id="c4"></div></div>
+<div class="p" style="max-height:420px;overflow:auto"><h2>History + signal</h2><table id="h"></table></div>
+</main>
+<script>
+const API_URL="PASTE_YOUR_WEB_APP_URL_HERE";
+// Signal settings: crypto par test nahi hue, apne hisaab se badlo
+const LB=3, PCR_MOVE=0.02, FLOW_MIN=0.25, PX_PCT=0.1, BIAS=0.25, STALE_MIN=12;
+const $=id=>document.getElementById(id);
+const n2=v=>v===""||v==null||!isFinite(v)?"--":(+v).toFixed(2);
+const k=v=>Math.abs(v)>=1e6?(v/1e6).toFixed(1)+"M":Math.abs(v)>=1e3?(v/1e3).toFixed(1)+"k":String(Math.round(v*10)/10);
+const tm=ms=>new Date(ms).toLocaleTimeString("en-GB",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit"});
+const COL={LONG:"#39ff14",SHORT:"#ff1744",WAIT:"#ffd54f"};
+let D,SG=[],alertOn=false,lastKey="",AC;
+const bias=(dc,dp)=>(dp-dc)/(Math.abs(dp)+Math.abs(dc)||1);
+
+function signals(h){
+  if(!h.length)return[];
+  const f=h[0],raw=h.map((c,i)=>{
+    if(i<LB)return"WAIT";const p=h[i-LB];
+    const sign=(v,t)=>v>t?1:v<-t?-1:0;
+    const b=x=>bias(x.ceOI-f.ceOI,x.peOI-f.peOI);
+    const t=sign(b(c)-b(p),PCR_MOVE),fl=sign(bias(c.ceOI-p.ceOI,c.peOI-p.peOI),FLOW_MIN),px=sign((c.spot-p.spot)/p.spot*100,PX_PCT);
+    const s=t+fl+px,day=b(c);
+    let L=s>=2?"LONG":s<=-2?"SHORT":"WAIT";
+    if((day<=-BIAS&&L==="LONG")||(day>=BIAS&&L==="SHORT"))L="WAIT";
+    c.why={t,fl,px,s,day};return L});
+  let st="WAIT",miss=0;
+  return raw.map((L,i)=>{
+    if(st==="WAIT"){if(L!=="WAIT"&&L===raw[i-1]){st=L;miss=0}}
+    else if(L===st)miss=0;else if(++miss>=2){st="WAIT"}
+    return st});
+}
+
+function line(el,labs,series,dots){
+  const v=series.flatMap(s=>s.v);if(v.length<2){$(el).textContent="Data jama ho raha hai.";return}
+  let lo=Math.min(...v),hi=Math.max(...v);const pad=(hi-lo)*.1||1;lo-=pad;hi+=pad;
+  const x=i=>55+i/Math.max(1,labs.length-1)*830,y=q=>10+(hi-q)/(hi-lo)*180;
+  let s='<svg viewBox="0 0 900 215">';
+  for(let j=0;j<5;j++){const q=lo+(hi-lo)*j/4;s+=`<line x1="55" x2="885" y1="${y(q)}" y2="${y(q)}" stroke="#1c2640"/><text x="50" y="${y(q)+3}" text-anchor="end" font-size="10" fill="#9fc4ff">${k(q)}</text>`}
+  series.forEach(a=>{s+=`<polyline fill="none" stroke="${a.c}" stroke-width="2" points="${a.v.map((q,i)=>x(i)+","+y(q))}"/>`;
+    if(dots)a.v.forEach((q,i)=>s+=`<circle cx="${x(i)}" cy="${y(q)}" r="3" fill="${dots[i]}"/>`)});
+  const step=Math.ceil(labs.length/9);labs.forEach((l,i)=>{if(i%step===0)s+=`<text x="${x(i)}" y="210" text-anchor="middle" font-size="10" fill="#fff">${l}</text>`});
+  $(el).innerHTML=s+"</svg>";
+}
+
+function bars(el,rows,a,b,atm){
+  const v=rows.flatMap(r=>[r[a],r[b]]),hi=Math.max(0,...v),lo=Math.min(0,...v),y=q=>15+(hi-q)/(hi-lo||1)*170,W=rows.length*60;
+  let s=`<svg viewBox="0 0 ${W} 220"><line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="#3a4766"/>`;
+  rows.forEach((r,i)=>{const gx=i*60;
+    [[r[a],"#39ff14",8],[r[b],"#ff1744",32]].forEach(([q,c,dx])=>s+=`<rect x="${gx+dx}" y="${Math.min(y(0),y(q))}" width="20" height="${Math.abs(y(q)-y(0))}" fill="${c}"/><text x="${gx+dx+10}" y="${Math.min(y(0),y(q))-3}" text-anchor="middle" font-size="8" fill="#e6ebf5">${k(q)}</text>`);
+    s+=`<text x="${gx+30}" y="214" text-anchor="middle" font-size="11" fill="${r.k===atm?"#4fc3f7":"#ffd54f"}">${r.k}</text>`});
+  $(el).innerHTML=s+"</svg>";
+}
+
+function render(){
+  const h=D.hist,L=h[h.length-1];
+  const all=D.rows.map(r=>({ceOI:+r[0],ceChg:+r[1],ceM:+r[3],k:+r[5],peM:+r[7],peChg:+r[9],peOI:+r[10]}));
+  if(!all.length||!L){$("why").textContent="Data nahi mila. Sheet me updateDeltaOptionChain chalao.";return}
+  const spot=+L.spot,atm=all.reduce((a,b)=>Math.abs(b.k-spot)<Math.abs(a.k-spot)?b:a),ix=all.indexOf(atm),near=all.slice(Math.max(0,ix-8),ix+9);
+  const sup=near.filter(r=>r.k<=spot).sort((a,b)=>b.peOI-a.peOI)[0],res=near.filter(r=>r.k>spot).sort((a,b)=>b.ceOI-a.ceOI)[0];
+  SG=signals(h);const sg=SG[SG.length-1],w=L.why;
+  $("sig").textContent=sg;$("sig").style.color=$("box").style.borderColor=COL[sg];$("sc").textContent=w?"score "+w.s+"/3":"";
+  const arrow=v=>v>0?'<b class="g">▲</b>':v<0?'<b class="r">▼</b>':'<b class="y">▬</b>';
+  $("why").innerHTML=w?`${arrow(w.t)} OI bias trend<br>${arrow(w.fl)} OI flow (${LB} bars)<br>${arrow(w.px)} Price<br>Day bias: <b>${w.day>=BIAS?"Bullish":w.day<=-BIAS?"Bearish":"Range"}</b>`:`Kam se kam ${LB+1} records chahiye.`;
+  let t='Signal confirm hone par Entry / SL / Target aayenge';
+  if(sg!=="WAIT"&&sup&&res){const long=sg==="LONG",buf=spot*.0005,sl=long?sup.k-buf:res.k+buf,tg=long?res.k:sup.k,rk=Math.abs(spot-sl),rr=(long?tg-spot:spot-tg)/(rk||1);
+    t=`Entry <b>${n2(spot)}</b><br>SL <b class="r">${Math.round(sl)}</b><br>Target <b class="g">${tg}</b><br>R:R 1 : ${Math.max(0,rr).toFixed(1)} ${rr<1?'<b class="r">skip</b>':""}`}
+  $("lvl").innerHTML=t;
+  const sum=(x)=>near.reduce((a,r)=>a+r[x],0),st=atm.ceM+atm.peM;
+  $("cards").innerHTML=[["Spot",n2(spot)],["ATM",atm.k],["PCR (ATM ±8)",n2(sum("peOI")/sum("ceOI"))],["Total PCR",n2(L.pcr)],["Volume PCR",n2(L.vpcr)],["Max Pain",L.mp],["Resistance",res?res.k:"--"],["Support",sup?sup.k:"--"],["ATM Straddle (±move)",n2(st)]].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join("");
+  const labs=h.map(r=>tm(r.ts));
+  line("c1",labs,[{v:h.map(r=>+r.spot),c:"#ffd54f"}],SG.map(s=>s==="WAIT"?"#777":COL[s]));
+  bars("c2",near,"ceOI","peOI",atm.k);bars("c3",near,"ceChg","peChg",atm.k);
+  line("c4",labs,[{v:h.map(r=>+r.ceOI),c:"#39ff14"},{v:h.map(r=>+r.peOI),c:"#ff1744"}]);
+  $("h").innerHTML="<tr><th>Time</th><th>Spot</th><th>CE OI</th><th>PE OI</th><th>PCR</th><th>Max Pain</th><th>Signal</th></tr>"+h.map((r,i)=>`<tr><td>${tm(r.ts)}</td><td>${n2(r.spot)}</td><td class="g">${k(r.ceOI)}</td><td class="r">${k(r.peOI)}</td><td>${n2(r.pcr)}</td><td>${r.mp}</td><td style="color:${COL[SG[i]]}">${SG[i]}</td></tr>`).reverse().join("");
+  const age=(Date.now()-L.ts)/60000;
+  $("warn").textContent=age>STALE_MIN?`Data ${Math.round(age)} min purana hai. Signal par bharosa mat karo, trigger check karo.`:"";
+  const key=$("as").value+$("ex").value+sg;
+  if(alertOn&&sg!=="WAIT"&&key!==lastKey&&age<=STALE_MIN){lastKey=key;beep();if(window.Notification&&Notification.permission==="granted")new Notification($("as").value+" "+sg,{body:"Spot "+n2(spot)})}
+}
+function beep(){AC=AC||new AudioContext();const o=AC.createOscillator();o.frequency.value=880;o.connect(AC.destination);o.start();o.stop(AC.currentTime+.3)}
+
+let seq=0;
+async function load(){
+  const id=++seq;
+  try{const j=await(await fetch(`${API_URL}?asset=${$("as").value}&exp=${$("ex").value}`)).json();
+    if(id!==seq)return;D=j;render();$("st").textContent="Expiry "+j.expiry+" | checked "+tm(Date.now())}
+  catch(e){$("st").textContent="Load nahi hua. API_URL aur web app access check karo."}
+}
+$("as").onchange=$("ex").onchange=$("ref").onclick=load;
+$("al").onclick=()=>{alertOn=!alertOn;$("al").textContent=alertOn?"Alert on":"Alert off";if(alertOn){beep();window.Notification&&Notification.requestPermission()}};
+$("csv").onclick=()=>{if(!D)return;const c="Time,Spot,CE OI,PE OI,PCR,Vol PCR,Max Pain,Signal\n"+D.hist.map((r,i)=>[new Date(r.ts).toISOString(),r.spot,r.ceOI,r.peOI,r.pcr,r.vpcr,r.mp,SG[i]].join()).join("\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([c]));a.download=$("as").value+"_history.csv";a.click()};
+load();setInterval(load,30000);
+</script></body></html>
