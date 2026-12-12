@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NIFTY Trade Dashboard</title>
+<title>Trade Dashboard: NIFTY + BTC + ETH</title>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b0f17">
 <link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
@@ -11,14 +11,14 @@ h1{margin:0;font-size:19px;color:var(--g)}#clk{font-size:20px;font-weight:700}
 .chip{display:inline-block;padding:3px 12px;border-radius:20px;border:1px solid var(--b);background:rgba(79,195,247,.12);font-size:12px;margin:2px}
 .chip.open{border-color:var(--g);color:var(--g)}.chip.closed{border-color:var(--r);color:#ff8a9b}
 button,select{background:#1b2438;color:var(--tx);border:1px solid var(--line);border-radius:5px;padding:3px 9px;cursor:pointer}
-#warn{display:none;margin:10px 14px 0;padding:8px;border-radius:8px;background:rgba(255,23,68,.18);border:1px solid var(--r);text-align:center;font-weight:600}
+.warn{display:none;margin:10px 14px 0;padding:8px;border-radius:8px;background:rgba(255,23,68,.18);border:1px solid var(--r);text-align:center;font-weight:600}
 main{padding:12px 14px;max-width:1300px;margin:auto}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:12px}
 .panel h2{margin:0 0 8px;font-size:13px;border-left:3px solid var(--y);padding-left:8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .g{color:var(--g)}.r{color:var(--r)}.y{color:var(--y)}.m{color:var(--mut)}
-#tp{border-width:2px}#tp .big{font-size:36px;font-weight:800;letter-spacing:2px;line-height:1}
-#tp .top{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
-#tp .box{padding:8px 20px;border-radius:12px;border:2px solid;text-align:center}
+.tp{border-width:2px}.tp .big{font-size:36px;font-weight:800;letter-spacing:2px;line-height:1}
+.tp .top{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.tp .box{padding:8px 20px;border-radius:12px;border:2px solid;text-align:center}
 .rows{flex:1;min-width:260px;line-height:1.6}
 .lv{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:10px}
 .lv div{background:#18223a;border-radius:8px;padding:8px 12px}.lv small{display:block;color:var(--mut);font-size:10.5px;font-weight:700}
@@ -27,35 +27,41 @@ main{padding:12px 14px;max-width:1300px;margin:auto}
 .card{background:var(--card);border:1px solid var(--line);border-top:2px solid var(--b);border-radius:8px;padding:6px 10px}
 .card small{color:var(--mut);font-size:10.5px;font-weight:700;text-transform:uppercase}.card div{font-size:18px;font-weight:700}
 svg{width:100%;height:auto;display:block}.sc{overflow-x:auto}.mini{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.mini>div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px}.mini small{color:var(--mut);font-size:10.5px;font-weight:700;display:flex;justify-content:space-between}.mb{display:flex;align-items:center;gap:6px;margin:3px 0}.mb span{width:20px;font-weight:700;font-size:11px}.mb em{flex:1;display:block}.mb i{display:block;height:10px;border-radius:3px;min-width:2px}.mb b{font-size:12px;min-width:56px;text-align:right}.note{color:var(--mut);font-size:11px;margin-top:5px}
-.wrap{overflow-x:hidden;overflow-y:auto;max-height:420px}#hist{font-size:10px}#hist th,#hist td{padding:3px 3px;text-align:right}#hist td:first-child,#hist th:first-child{text-align:left}.dt{display:none}.dt.x{display:table-row}.dt td{text-align:left!important;color:var(--mut);background:#151d30;line-height:1.6}#hist td{line-height:1.3}#hist tr[onclick]{cursor:pointer}#hist .s{padding:0 5px;font-size:9.5px}table{border-collapse:collapse;width:100%;font-size:11.5px}
+.wrap{overflow-x:hidden;overflow-y:auto;max-height:420px}.hist{font-size:10px}.hist th,.hist td{padding:3px 3px;text-align:right}.hist td:first-child,.hist th:first-child{text-align:left}.dt{display:none}.dt.x{display:table-row}.dt td{text-align:left!important;color:var(--mut);background:#151d30;line-height:1.6}.hist td{line-height:1.3}.hist tr[onclick]{cursor:pointer}.hist .s{padding:0 5px;font-size:9.5px}table{border-collapse:collapse;width:100%;font-size:11.5px}
 th,td{padding:4px 7px;text-align:right;white-space:nowrap;border-bottom:1px solid #1a2336}
 th{position:sticky;top:0;background:#1b2438;color:var(--y)}td:nth-child(-n+4),th:nth-child(-n+4){text-align:center}
 .s{font-weight:700;border-radius:10px;padding:1px 9px;color:#000}
-</style></head><body>
-<header><div><div id="clkD" class="m"></div><div id="clk">--</div></div><h1>NIFTY Trade Dashboard</h1>
-<div><span class="chip" id="status">Loading...</span><span class="chip closed" id="mkt">--</span><span class="chip" id="tData">--</span><button onclick="load();fetchHist()">&#8635; Refresh</button> <button id="alb" onclick="togAl()">Alert</button></div></header>
-<div id="warn"></div>
-<main>
-<div class="panel" id="tp"><h2><span>TRADE PANEL &mdash; yahi ek final answer</span><span class="m" id="tpT"></span></h2>
-<div class="lv" id="dayB" style="margin:0 0 10px"></div><div class="top"><div class="box" id="tpBox"><div class="big" id="tpSig">--</div><div class="m" id="tpSc"></div></div><div class="rows" id="tpRows"></div><div class="side"><table id="lvl" class="lt"></table><div id="wr" class="note"></div></div></div>
-<div class="lv"><div><small>RESISTANCE (ATM&plusmn;8 me max CE OI)</small><b class="r" id="lvR">--</b> <span class="m" id="lvRd"></span></div>
-<div><small>SUPPORT (ATM&plusmn;8 me max PE OI)</small><b class="g" id="lvS">--</b> <span class="m" id="lvSd"></span></div></div>
-<div class="note" id="tpN"></div></div>
+.tabs{display:flex;gap:6px}.tab{padding:6px 14px;border-radius:8px;font-weight:700}.tab.on{border-color:var(--g);color:var(--g)}.tab b{font-size:11px;margin-left:4px}
+.sec{display:none}.sec.on{display:block}.bar{padding:8px 14px 0;display:flex;gap:6px;flex-wrap:wrap;align-items:center}</style></head><body>
+<header><div><div id="clkD" class="m"></div><div id="clk">--</div></div><h1>Trade Dashboard</h1><div class="tabs" id="tabs"></div></header>
+<div id="secs"></div>
+<template id="tpl"><section class="sec" id="sec-§"><div class="bar"><span class="chip" id="§-status">Loading...</span><span class="chip closed" id="§-mkt">--</span><span class="chip" id="§-tData">--</span><button onclick="DASH.§.load();DASH.§.fetchHist()">&#8635; Refresh</button> <button id="§-alb" onclick="DASH.§.togAl()">Alert</button></div><div id="§-warn" class="warn"></div><main>
+<div class="panel tp" id="§-tp"><h2><span>TRADE PANEL &mdash; yahi ek final answer</span><span class="m" id="§-tpT"></span></h2>
+<div class="lv" id="§-dayB" style="margin:0 0 10px"></div><div class="top"><div class="box" id="§-tpBox"><div class="big" id="§-tpSig">--</div><div class="m" id="§-tpSc"></div></div><div class="rows" id="§-tpRows"></div><div class="side"><table id="§-lvl" class="lt"></table><div id="§-wr" class="note"></div></div></div>
+<div class="lv"><div><small>RESISTANCE (ATM&plusmn;8 me max CE OI)</small><b class="r" id="§-lvR">--</b> <span class="m" id="§-lvRd"></span></div>
+<div><small>SUPPORT (ATM&plusmn;8 me max PE OI)</small><b class="g" id="§-lvS">--</b> <span class="m" id="§-lvSd"></span></div></div>
+<div class="note" id="§-tpN"></div></div>
 
-<div class="cards"><div class="card"><small>Spot</small><div id="cSpot">--</div></div><div class="card"><small>ATM</small><div class="y" id="cAtm">--</div></div>
-<div class="card"><small>PCR (ATM&plusmn;8 OI)</small><div id="cP1">--</div></div><div class="card"><small>Chg PCR (ATM&plusmn;8)</small><div id="cP2">--</div></div>
-<div class="card"><small>Total PCR</small><div id="cP3">--</div></div></div>
-<div class="mini"><div id="m1"></div><div id="m2"></div></div>
+<div class="cards"><div class="card"><small>Spot</small><div id="§-cSpot">--</div></div><div class="card"><small>ATM</small><div class="y" id="§-cAtm">--</div></div>
+<div class="card"><small>PCR (ATM&plusmn;8 OI)</small><div id="§-cP1">--</div></div><div class="card"><small>Chg PCR (ATM&plusmn;8)</small><div id="§-cP2">--</div></div>
+<div class="card"><small>Total PCR</small><div id="§-cP3">--</div></div></div>
+<div class="mini"><div id="§-m1"></div><div id="§-m2"></div></div>
 
-<div class="panel"><h2>Spot &mdash; dot = us time ka signal (hara LONG, laal SHORT, grey WAIT)<span class="m" id="spInfo"></span></h2><div class="sc" id="spC"></div></div>
-<div class="panel"><h2>OI &mdash; ATM &plusmn;8 strikes</h2><div class="sc" id="b1"></div></div>
-<div class="panel"><h2>Change in OI &mdash; ATM &plusmn;8 strikes</h2><div class="sc" id="b2"></div></div>
-<div class="panel"><h2>CE vs PE Total OI &mdash; Day Trend (hara CE, laal PE)</h2><div class="sc" id="oiC"></div></div>
-<div class="panel"><h2><span>History + Signal</span><span>Date: <select id="dsel" onchange="selDate=this.value;renderHist()"></select> <button onclick="dl()">Download CSV</button></span></h2>
-<div class="wrap"><table id="hist"></table></div><div class="note" id="hnote"></div></div>
-</main>
+<div class="panel"><h2>Spot &mdash; dot = us time ka signal (hara LONG, laal SHORT, grey WAIT)<span class="m" id="§-spInfo"></span></h2><div class="sc" id="§-spC"></div></div>
+<div class="panel"><h2>OI &mdash; ATM &plusmn;8 strikes</h2><div class="sc" id="§-b1"></div></div>
+<div class="panel"><h2>Change in OI &mdash; ATM &plusmn;8 strikes</h2><div class="sc" id="§-b2"></div></div>
+<div class="panel"><h2>CE vs PE Total OI &mdash; Day Trend (hara CE, laal PE)</h2><div class="sc" id="§-oiC"></div></div>
+<div class="panel"><h2><span>History + Signal</span><span>Date: <select id="§-dsel" onchange="DASH.§.setDate(this.value)"></select> <button onclick="DASH.§.dl()">Download CSV</button></span></h2>
+<div class="wrap"><table id="§-hist" class="hist"></table></div><div class="note" id="§-hnote"></div></div>
+</main></section></template>
 <script>
-const API_URL="https://script.google.com/macros/s/AKfycbxLwtapw_RD4T4KQfdLRI3mL2Qq7vopscHbttW3r7vxM7yGwVZoCC0pi4zIS4daNG74zw/exec";
+const CFGS=[
+{k:"NIFTY",url:"https://script.google.com/macros/s/AKfycbxLwtapw_RD4T4KQfdLRI3mL2Qq7vopscHbttW3r7vxM7yGwVZoCC0pi4zIS4daNG74zw/exec",h24:false,px:()=>10,dp:0},
+{k:"BTC",url:"https://script.google.com/macros/s/AKfycbzbVNjZeyS4vRn4DHA_mXWElNxGFsKQEg6sBxua6K-iH7tSkpA2TSTmJlGcvxc9tt4z/exec",sym:"BTC",h24:true,px:s=>s*0.0004,dp:0},
+{k:"ETH",url:"https://script.google.com/macros/s/AKfycbzbVNjZeyS4vRn4DHA_mXWElNxGFsKQEg6sBxua6K-iH7tSkpA2TSTmJlGcvxc9tt4z/exec",sym:"ETH",h24:true,px:s=>s*0.0004,dp:1}];
+const DASH={};
+function makeDash(K,CFG){
+
 const REFRESH_MS=30000,STALE_MIN=10,
 // ---- SIGNAL SETTINGS (yahan badlo) ----
 LB=3,          // kitne bars pehle se compare (3 bar = ~15 min)
@@ -63,21 +69,23 @@ PCR_MOVE=0.02, // OI bias itna badle tabhi trend maano (scale -1..+1)
 FLOW_MIN=0.25, // CE/PE OI flow ka minimum jhukaav
 PX_MOVE=10,    // price 15 min me itne points chale tabhi confirm
 BEAR=-0.25,BULL=0.25; // OI bias <=-0.25 (call side 62%+) = bearish trend day | >=+0.25 (put side 62%+) = bullish trend day
+async function getJ(h){const u=CFG.url+(CFG.sym?"?sym="+CFG.sym+(h?"&hist=1":""):(h?"?hist=1":"")),j=await(await fetch(u)).json();
+if(CFG.sym){const k=Object.keys(j).find(x=>x.toUpperCase()===CFG.sym);if(k&&j[k]&&typeof j[k]==="object")return j[k]}return j}
+const tabSig=l=>{const e=document.getElementById("tab-"+K+"-s");if(e){e.textContent=l;e.style.color=SC[l][0]}};
 let D=null,HIST=[],selDate=null,lastChanged=null,alertOn=false,lastAl="",AC=null,WL=null,
 NTFY=""; // optional: ntfy app ka topic naam daalo (phone pe ntfy app se bhi push aayega, par page khula hona chahiye)
-try{alertOn=localStorage.getItem("alOn")==="1";lastAl=localStorage.getItem("lastAl")||""}catch(e){}
+try{alertOn=localStorage.getItem("alOn"+K)==="1";lastAl=localStorage.getItem("lastAl"+K)||""}catch(e){}
 function bl(){const nb="Notification"in window&&Notification.permission==="denied"?" (notif blocked)":"";$("alb").textContent=(alertOn?"\uD83D\uDD14 Alert ON":"\uD83D\uDD15 Alert OFF")+nb}
-function togAl(){alertOn=!alertOn;try{localStorage.setItem("alOn",alertOn?"1":"0")}catch(e){}
+function togAl(){alertOn=!alertOn;try{localStorage.setItem("alOn"+K,alertOn?"1":"0")}catch(e){}
 if(alertOn){beep();try{if("Notification"in window&&Notification.permission==="default")Notification.requestPermission().then(bl);if(navigator.wakeLock)navigator.wakeLock.request("screen").then(l=>WL=l).catch(()=>{})}catch(e){}}else{try{WL&&WL.release()}catch(e){}}bl()}
 function notify(t,b){try{if(!("Notification"in window)||Notification.permission!=="granted")return;
 if(navigator.serviceWorker)navigator.serviceWorker.ready.then(r=>r.showNotification(t,{body:b,icon:"apple-touch-icon.png",tag:"sig",renotify:true,vibrate:[200,100,200]}));else new Notification(t,{body:b})}catch(e){}}
 function beep(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();[0,.3].forEach(t=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=880;o.connect(g);g.connect(AC.destination);g.gain.value=.2;o.start(AC.currentTime+t);o.stop(AC.currentTime+t+.2)})}catch(e){}if(navigator.vibrate)navigator.vibrate([200,100,200])}
-const $=id=>document.getElementById(id),ok=v=>v!=null&&isFinite(v),num=s=>parseFloat(String(s).replace(/,/g,"").split(/\s/)[0]);
+const $=id=>document.getElementById(K+"-"+id),ok=v=>v!=null&&isFinite(v),num=s=>parseFloat(String(s).replace(/,/g,"").split(/\s/)[0]);
 const fmt=n=>ok(n)?Math.round(n).toLocaleString("en-IN"):"--",sgn=n=>ok(n)?(n>0?"+":"")+fmt(n):"--",f2=v=>ok(v)?v.toFixed(2):"--";
 const cmp=v=>Math.abs(v)>=1e5?(v/1e5).toFixed(1)+"L":Math.abs(v)>=1e3?(v/1e3).toFixed(0)+"k":String(Math.round(v));
 const ratio=(a,b)=>b?a/b:null,pc=v=>!ok(v)?"":v>=1?"g":"r";
 const nowIST=()=>{const d=new Date(),z={timeZone:"Asia/Kolkata"};return{d:d.toLocaleDateString("en-GB",{...z,day:"2-digit",month:"short",year:"numeric"}),t:d.toLocaleTimeString("en-GB",z)}};
-setInterval(()=>{const d=new Date(),z={timeZone:"Asia/Kolkata"};$("clkD").textContent=d.toLocaleDateString("en-GB",{...z,weekday:"long",day:"2-digit",month:"short",year:"numeric"});$("clk").textContent=d.toLocaleTimeString("en-GB",z)},1000);
 
 function parse(rows){let si=rows[0].indexOf("");if(si<0)si=5;const o=[];
 rows.slice(1).forEach(r=>{const k=num(r[si]);if(!isFinite(k))return;const g=i=>{const v=num(r[si+i]);return isFinite(v)?v:0};
@@ -87,9 +95,9 @@ const d={k,ceOI:g(-5),ceOC:g(-4),ceL:g(-1),peL:g(1),peOC:g(4),peOI:g(5)};if(d.ce
 // OI bias = (PE Chg OI - CE Chg OI) / (|PE|+|CE|): -1..+1, negative Chg OI (unwinding) bhi sahi handle hota hai (PCR ratio yahan toot jata tha)
 const bs=r=>{const x=Math.abs(r.peOC)+Math.abs(r.ceOC);return x?(r.peOC-r.ceOC)/x:0};
 const istD=ms=>new Date(ms).toLocaleDateString("en-GB",{timeZone:"Asia/Kolkata",day:"2-digit",month:"short",year:"numeric"}),istT=ms=>new Date(ms).toLocaleTimeString("en-GB",{timeZone:"Asia/Kolkata"});
-let LTPL=[];try{LTPL=JSON.parse(localStorage.getItem("nifty_atm_ltp_v1")||"[]")}catch(e){}
+let LTPL=[];try{LTPL=JSON.parse(localStorage.getItem("ltp1_"+K)||"[]")}catch(e){}
 function recLtp(ms){if(!D||!ms)return;const r=D.list.find(x=>x.k===D.atm);if(!r||(LTPL.length&&LTPL[LTPL.length-1].ms===ms))return;
-LTPL.push({ms,d:istD(ms),t:istT(ms),k:D.atm,ce:r.ceL,pe:r.peL});LTPL=LTPL.slice(-1500);try{localStorage.setItem("nifty_atm_ltp_v1",JSON.stringify(LTPL))}catch(e){}}
+LTPL.push({ms,d:istD(ms),t:istT(ms),k:D.atm,ce:r.ceL,pe:r.peL});LTPL=LTPL.slice(-1500);try{localStorage.setItem("ltp1_"+K,JSON.stringify(LTPL))}catch(e){}}
 const sod=t=>{const m=String(t).match(/(\d{2}):(\d{2}):(\d{2})/);return m?+m[1]*3600+ +m[2]*60+ +m[3]:NaN};
 function ltpFor(r){if(ok(r.aCeL)||ok(r.aPeL))return{c:r.aCeL,p:r.aPeL};const t=sod(r.t);if(!isFinite(t))return null;let b=null,bd=240;
 LTPL.forEach(x=>{if(x.d!==r.d)return;const d=Math.abs(sod(x.t)-t);if(d<=bd){bd=d;b=x}});return b?{c:b.ce,p:b.pe}:null}
@@ -101,7 +109,7 @@ function sig(a,i){if(i<LB)return null;const c=a[i],p=a[i-LB];
 if(![c.ceOC,c.peOC,p.ceOC,p.peOC,c.ceOI,p.ceOI,c.peOI,p.peOI,c.spot,p.spot].every(ok)||!(c.spot>0)||!(p.spot>0))return null;
 const d=bs(c)-bs(p),t=d>PCR_MOVE?1:d<-PCR_MOVE?-1:0;                       // 1) Chg PCR trend
 const dc=c.ceOI-p.ceOI,dp=c.peOI-p.peOI,f=(dp-dc)/((Math.abs(dp)+Math.abs(dc))||1),fl=f>FLOW_MIN?1:f<-FLOW_MIN?-1:0; // 2) OI flow
-const m=c.spot-p.spot,px=m>PX_MOVE?1:m<-PX_MOVE?-1:0;                        // 3) price confirm
+const PX=CFG.px(c.spot),m=c.spot-p.spot,px=m>PX?1:m<-PX?-1:0;                        // 3) price confirm
 const s=t+fl+px,raw=s>=2?"LONG":s<=-2?"SHORT":"WAIT",bias=bs(c)<=BEAR?-1:bs(c)>=BULL?1:0,
 lab=(bias<0&&raw==="LONG")||(bias>0&&raw==="SHORT")?"WAIT":raw; // day bias ke ulta signal block
 return{s,t,fl,px,d,dc,dp,m,p:bs(p),c:bs(c),bias,raw,lab}}
@@ -116,22 +124,22 @@ $("lvS").textContent=sup?sup.k:"--";$("lvSd").textContent=sup?"("+Math.round(sp-
 const L=a[a.length-1],b=bs(L),bi=b<=BEAR?-1:b>=BULL?1:0,ps=(1+b)*50,nt=(L.ceOC<0?" | call UNWINDING":"")+(L.peOC<0?" | put UNWINDING":"");
 $("dayB").innerHTML=`<div style="grid-column:1/-1"><small>DAY BIAS (poore din ka OI)</small><b class="${bi<0?"r":bi>0?"g":"y"}">${bi<0?"BEARISH TREND DAY":bi>0?"BULLISH TREND DAY":"RANGE / NO CLEAR TREND"}</b> <span class="m">| Put side ${ps.toFixed(0)}% vs Call side ${(100-ps).toFixed(0)}%${nt} | ${bi?"sirf "+(bi<0?"SHORT":"LONG")+" side trade karo, ulta signal ignore":"range day: level pe chhota trade, trend follow mat karo"}</span></div>`;
 if(!s){$("tpSig").textContent="WAIT";$("tpRows").innerHTML="Data jama ho raha hai (kam se kam "+(LB+1)+" bars chahiye).";return}
-const col=SC[s.lab];$("tpSig").textContent=s.lab;$("tpSig").style.color=col[0];$("tpBox").style.borderColor=col[0];$("tpBox").style.background=col[1];
+const col=SC[s.lab];$("tpSig").textContent=s.lab;tabSig(s.lab);$("tpSig").style.color=col[0];$("tpBox").style.borderColor=col[0];$("tpBox").style.background=col[1];
 $("tpSc").textContent="score "+s.s+"/3"+(s.lab!=="WAIT"?" | since "+s.tm:s.L0!=="WAIT"?" | "+s.L0+" pending, 1 bar aur chahiye":"");
 const row=(v,txt)=>`<div><b class="${v>0?"g":v<0?"r":"y"}">${v>0?"&#9650;":v<0?"&#9660;":"&#9644;"}</b> ${txt}</div>`;
 $("tpRows").innerHTML=row(s.t,`<b>OI bias</b> ${(s.p*100).toFixed(0)}% &rarr; ${(s.c*100).toFixed(0)}% (15 min, +ve = put side) ${s.t>0?"rising = bullish":s.t<0?"falling = bearish":"flat = koi direction nahi"}`)+
 row(s.fl,`<b>OI flow</b> CE ${sgn(s.dc)} | PE ${sgn(s.dp)} ${s.fl>0?"(call writers nikal rahe / put writing)":s.fl<0?"(call writing / put unwinding)":"(saaf nahi)"}`)+
 row(s.px,`<b>Price</b> 15 min me ${s.m>=0?"+":""}${s.m.toFixed(1)} pts ${s.px?"confirm":"flat"}`);
-let en=sp,sl=null,tg=null;if(s.lab!=="WAIT"&&sup&&res){if(s.lab==="LONG"){sl=sup.k-10;tg=res.k}else{sl=res.k+10;tg=sup.k}}
+let en=sp,sl=null,tg=null;if(s.lab!=="WAIT"&&sup&&res){if(s.lab==="LONG"){sl=sup.k-CFG.px(sp);tg=res.k}else{sl=res.k+CFG.px(sp);tg=sup.k}}
 if(sl!=null){const rk=Math.abs(en-sl),rw=s.lab==="LONG"?tg-en:en-tg,rr=rk?rw/rk:0,vd=rw<=0?["\u2718 target nahi","r"]:rr>=1.5?["\u2714 layak","g"]:rr>=1?["~ theek","y"]:["\u2718 skip, reward kam","r"];
-$("lvl").innerHTML=`<tr><td>Entry</td><td><b>${(en-5)|0}\u2013${(en+5)|0}</b></td></tr><tr><td>SL</td><td class="r"><b>${sl}</b> (${rk.toFixed(0)} pts)</td></tr><tr><td>Target</td><td class="g"><b>${tg}</b> (${rw.toFixed(0)} pts)</td></tr><tr><td>R : R</td><td><b>1 : ${Math.max(rr,0).toFixed(1)}</b> <b class="${vd[1]}">${vd[0]}</b></td></tr>`}
+$("lvl").innerHTML=`<tr><td>Entry</td><td><b>${(en-CFG.px(en)/2).toFixed(CFG.dp)}\u2013${(en+CFG.px(en)/2).toFixed(CFG.dp)}</b></td></tr><tr><td>SL</td><td class="r"><b>${sl}</b> (${rk.toFixed(CFG.dp)} pts)</td></tr><tr><td>Target</td><td class="g"><b>${tg}</b> (${rw.toFixed(CFG.dp)} pts)</td></tr><tr><td>R : R</td><td><b>1 : ${Math.max(rr,0).toFixed(1)}</b> <b class="${vd[1]}">${vd[0]}</b></td></tr>`}
 else $("lvl").innerHTML='<tr><td colspan="2" class="m">Signal confirm hone pe Entry / SL / Target aayenge</td></tr>';
 const q=sigs(HIST).trades.filter(x=>x.p!=null),wn=q.filter(x=>x.p>0).length,sm=q.reduce((x,y)=>x+y.p,0);
 $("wr").innerHTML=q.length?`<b>Win-rate:</b> ${wn}/${q.length} (${(wn/q.length*100).toFixed(0)}%) | total <b class="${sm>=0?"g":"r"}">${sgn(sm)}</b> pts | ${new Set(HIST.map(r=>r.d)).size} din${q.length<10?' <span class="y">(sample kam)</span>':""}`:"Win-rate: abhi koi trade nahi mila";
-const key=day+s.tm+s.lab;if(s.lab!=="WAIT"&&alertOn&&key!==lastAl&&s.ix>=a.length-2&&$("mkt").textContent==="Market OPEN"){lastAl=key;try{localStorage.setItem("lastAl",key)}catch(e){}beep();const nb=s.lab+" confirm "+s.tm+" | Spot "+sp.toFixed(0)+(sl!=null?" | SL "+sl+" | Target "+tg:"");notify("NIFTY "+s.lab,nb);
-if(NTFY)fetch("https://ntfy.sh/"+encodeURIComponent(NTFY),{method:"POST",body:nb,headers:{Title:"NIFTY "+s.lab}}).catch(()=>{})}
-let w="";if(s.lab==="LONG"&&res&&res.k-sp<25)w="\u26A0 Resistance "+res.k+" bohot paas hai, wahan rejection ho sakta hai.";
-if(s.lab==="SHORT"&&sup&&sp-sup.k<25)w="\u26A0 Support "+sup.k+" bohot paas hai, wahan bounce ho sakta hai.";
+const key=day+s.tm+s.lab;if(s.lab!=="WAIT"&&alertOn&&key!==lastAl&&s.ix>=a.length-2&&$("mkt").textContent==="Market OPEN"){lastAl=key;try{localStorage.setItem("lastAl"+K,key)}catch(e){}beep();const nb=s.lab+" confirm "+s.tm+" | Spot "+sp.toFixed(0)+(sl!=null?" | SL "+sl+" | Target "+tg:"");notify(K+" "+s.lab,nb);
+if(NTFY)fetch("https://ntfy.sh/"+encodeURIComponent(NTFY),{method:"POST",body:nb,headers:{Title:K+" "+s.lab}}).catch(()=>{})}
+let w="";if(s.lab==="LONG"&&res&&res.k-sp<CFG.px(sp)*2.5)w="\u26A0 Resistance "+res.k+" bohot paas hai, wahan rejection ho sakta hai.";
+if(s.lab==="SHORT"&&sup&&sp-sup.k<CFG.px(sp)*2.5)w="\u26A0 Support "+sup.k+" bohot paas hai, wahan bounce ho sakta hai.";
 $("tpN").innerHTML=(s.raw!==s.L0?"<b class='y'>Raw "+s.raw+" tha, par day bias ulta hai = sirf bounce, block kiya.</b> ":"")+(s.lab==="WAIT"?"Teeno signal ek taraf nahi = no trade zone. Wait karo.":"Entry: apne chart pe 5-min candle close ke baad. SL: "+(s.lab==="LONG"?"support":"resistance")+" ke us paar.")+(w?"<br><b class='y'>"+w+"</b>":"")+"<br>Ye filter hai, guarantee nahi. Pehle paper/chhoti qty pe test karo.";
 $("tpT").textContent="Bar: "+a[a.length-1].t.slice(0,5)}
 
@@ -164,7 +172,7 @@ function mini(id,t,a,b){const m=Math.max(Math.abs(a),Math.abs(b),1),p=ratio(b,a)
 // ---- history ----
 const MON={Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
 const fixD=s=>{const m=String(s).match(/^[A-Za-z]{3} ([A-Za-z]{3}) (\d{2}) (\d{4})/);return m?m[2]+" "+m[1]+" "+m[3]:s},fixT=s=>{const m=String(s).match(/(\d{2}:\d{2}:\d{2}) GMT/);return m?m[1]:s};
-async function fetchHist(){try{const j=await(await fetch(API_URL+"?hist=1")).json();HIST=(j.hist||[]).map(r=>({...r,d:fixD(r.d),t:fixT(r.t)}));renderHist();tp()}catch(e){$("hnote").textContent="History load nahi hui: "+e.message}}
+async function fetchHist(){try{const j=await getJ(1);HIST=(j.hist||[]).map(r=>({...r,d:fixD(r.d),t:fixT(r.t)}));renderHist();tp()}catch(e){$("hnote").textContent="History load nahi hui: "+e.message}}
 function dayRows(){const dates=[...new Set(HIST.map(r=>r.d))],latest=dates[dates.length-1];if(selDate&&!dates.includes(selDate)&&selDate!=="ALL")selDate=null;
 const cur=selDate||latest;return{dates,latest,cur,a:cur==="ALL"?HIST:HIST.filter(r=>r.d===cur)}}
 // Signal 2 bars lagataar same ho tabhi confirm; exit tab jab WAIT/ulta 2 bars lagataar aaye
@@ -194,17 +202,26 @@ c+=[r.d,r.t,r.spot>0?(+r.spot).toFixed(2):"",r.atm,r.ceOI,r.ceOC,r.aCeV??"",lt?f
 const x=document.createElement("a");x.href=URL.createObjectURL(new Blob([c],{type:"text/csv"}));x.download="pcr_history_"+String(cur).replace(/\s+/g,"_")+".csv";x.click()}
 
 // ---- load ----
-async function load(){try{const j=await(await fetch(API_URL)).json();if(!j.rows||!j.rows.length){$("status").textContent="Data nahi mila. Sheet check karo.";return}
+async function load(){try{const j=await getJ(0);if(!j.rows||!j.rows.length){$("status").textContent="Data format alag hai. Keys: "+Object.keys(j).slice(0,8).join(", ");return}
 const list=parse(j.rows);if(!list.length){$("status").textContent="Valid rows nahi mili.";return}
 const sp=ok(j.spot)&&j.spot>0?j.spot:null,t={ceOI:0,peOI:0,ceOC:0,peOC:0};let atm=null,bd=1e9;
 list.forEach(r=>{t.ceOI+=r.ceOI;t.peOI+=r.peOI;t.ceOC+=r.ceOC;t.peOC+=r.peOC;if(sp){const d=Math.abs(r.k-sp);if(d<bd){bd=d;atm=r.k}}});
 D={list,spot:sp,atm,t};if(j.changedAt&&j.changedAt!==lastChanged){lastChanged=j.changedAt;recLtp(j.changedAt);fetchHist()}
-const ist=new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Kolkata"})),m=ist.getHours()*60+ist.getMinutes(),wd=ist.getDay(),open=wd>=1&&wd<=5&&m>=555&&m<=930;
+const ist=new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Kolkata"})),m=ist.getHours()*60+ist.getMinutes(),wd=ist.getDay(),open=CFG.h24||(wd>=1&&wd<=5&&m>=555&&m<=930);
 $("mkt").textContent=open?"Market OPEN":"Market CLOSED";$("mkt").className="chip "+(open?"open":"closed");
 const age=j.changedAt?(Date.now()-j.changedAt)/60000:null,w=$("warn");
 if(open&&age!==null&&age>STALE_MIN){w.style.display="block";w.textContent="\u26A0 Data stale: "+Math.round(age)+" min se naya data nahi aaya. Signal pe bharosa mat karo."}else w.style.display="none";
 $("status").textContent="Checked "+nowIST().t+" | auto-refresh 30s";render()}catch(e){$("status").textContent="Error: "+e.message}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){load();fetchHist();if(alertOn&&navigator.wakeLock)navigator.wakeLock.request("screen").then(l=>WL=l).catch(()=>{})}});
 bl();load();fetchHist();setInterval(load,REFRESH_MS);
+return{load,fetchHist,togAl,dl,setDate:v=>{selDate=v;renderHist()}}
+
+
+}
+function show(k){CFGS.forEach(c=>{document.getElementById("sec-"+c.k).classList.toggle("on",c.k===k);document.getElementById("tab-"+c.k).classList.toggle("on",c.k===k)});try{localStorage.setItem("tab",k)}catch(e){}}
+setInterval(()=>{const d=new Date(),z={timeZone:"Asia/Kolkata"};document.getElementById("clkD").textContent=d.toLocaleDateString("en-GB",{...z,weekday:"long",day:"2-digit",month:"short",year:"numeric"});document.getElementById("clk").textContent=d.toLocaleTimeString("en-GB",z)},1000);
+const TPL=document.getElementById("tpl").innerHTML;
+CFGS.forEach(c=>{document.getElementById("secs").insertAdjacentHTML("beforeend",TPL.replace(/§/g,c.k));document.getElementById("tabs").insertAdjacentHTML("beforeend",`<button class="tab" id="tab-${c.k}" onclick="show('${c.k}')">${c.k}<b id="tab-${c.k}-s"></b></button>`);DASH[c.k]=makeDash(c.k,c)});
+let t0="NIFTY";try{t0=localStorage.getItem("tab")||t0}catch(e){}show(CFGS.some(c=>c.k===t0)?t0:"NIFTY");
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script></body></html>
