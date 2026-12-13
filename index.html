@@ -398,4 +398,144 @@ CFGS.forEach(c=>{document.getElementById("secs").insertAdjacentHTML("beforeend",
 let t0="NIFTY";try{t0=localStorage.getItem("tab")||t0}catch(e){}show(CFGS.some(c=>c.k===t0)?t0:"NIFTY");
 document.addEventListener("click",e=>{const t=e.target.closest(".card,.mini>div,.lv>div");if(t)t.classList.toggle("sel")});
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
-</script></body></html>
+</script><script id="badshah-theme">
+/* BADSHAH THEME: sirf look aur 1-screen layout. Ye poora block hata do to purana look wapas. */
+(function () {
+  const BASE_W = 1500, BASE_H = 844;   // design size
+
+  const css = `
+  .alt{display:none}
+  html.fit{overflow:hidden;background:#01040c}
+  html.fit body{position:fixed;left:0;top:0;overflow:hidden;transform-origin:0 0;min-height:0;display:flex;flex-direction:column;background:radial-gradient(ellipse at top,#0c1f4d 0,#040c21 45%,#01040c 100%)}
+  .fit .alt{display:inline-block}
+  .fit header{flex:none;flex-wrap:nowrap;margin:4px 8px 0;padding:4px 14px;border:1.5px solid var(--gd)!important;border-radius:12px;background:linear-gradient(90deg,#1d1400,#050d24 35%,#050d24 65%,#1d1400)}
+  .fit .tabs{flex-wrap:nowrap}
+  .fit .tabs button.tab{padding:2px 12px}
+  .fit .tab.on{background:linear-gradient(180deg,#4a3200,#1c1200)}
+  .fit .ib2{border-color:var(--gd);color:var(--gd)}
+  .fit #secs{flex:1;min-height:0}
+  .fit .sec.on{display:flex;flex-direction:column;height:100%}
+  .fit .bar{padding:3px 8px 0;max-width:none;margin:0;flex:none}
+  .fit .bar .chip,.fit .bar button{margin:0;padding:1px 10px;font-size:11px}
+  .fit .warn{margin:2px 8px 0;padding:2px}
+
+  .fit main{flex:1;min-height:0;max-width:none;width:100%;margin:0;padding:5px 8px 6px;display:grid;gap:6px;
+    grid-template-columns:minmax(0,1.48fr) minmax(0,1fr) minmax(0,.6fr);
+    grid-template-rows:minmax(0,1.38fr) minmax(0,.6fr) minmax(0,1.3fr) minmax(0,1.3fr) minmax(0,1.05fr)}
+  .fit .g3,.fit .side{display:contents}
+  .fit .mini{display:none}
+  .fit .panel{margin:0;padding:6px 10px;min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column;background:linear-gradient(160deg,#0a1634,#02081a)}
+  .fit .panel h2{margin:0 0 4px;flex:none;font-size:12.5px}
+
+  .fit .g4{grid-area:1/1/2/-1;min-height:0;gap:6px;grid-template-columns:1.7fr .85fr .95fr 1.1fr;grid-template-rows:minmax(0,1fr)}
+  .fit .a-tp{display:grid;grid-template-columns:1.15fr 1fr;grid-template-rows:auto minmax(0,1fr);column-gap:8px;background:linear-gradient(150deg,#2b1d00,#060a18 55%,#1d1400);border:2px solid var(--gd)!important}
+  .fit .a-tp h2{grid-column:1/-1}
+  .fit .tp .box{margin:0;padding:4px;align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+  .fit .tp .big{font-size:48px;text-shadow:0 0 12px currentColor}
+  .fit .lt{align-self:center;margin:0}
+  .fit .lr{padding:3px 0}
+  .fit .gauge{max-width:140px}
+  .fit .gl{font-size:14px}
+  .fit .rr{line-height:1.3}.fit .rr b{font-size:21px}
+  .fit .deco{width:80px}
+  .fit .p-y{border:2px solid var(--gd);box-shadow:0 0 16px rgba(255,191,31,.6),inset 0 0 18px rgba(255,191,31,.12)}
+  .fit .g4 .panel,.fit .a-ins,.fit .a-sum{overflow-y:auto}
+
+  .fit .cards{grid-area:2/1/3/-1;margin:0;gap:6px;min-height:0;grid-template-columns:repeat(5,minmax(0,1fr))}
+  .fit .card{min-height:0;padding:3px 10px;overflow:hidden;border-width:2px}
+  .fit .card .v{font-size:23px;margin:0}
+  .fit .card .spk{bottom:4px;width:36%}
+
+  .fit .a-tv,.fit .a-sig{grid-area:3/1/5/2}
+  .fit .a-b1{grid-area:3/2/4/3}
+  .fit .a-b2,.fit .a-oi{grid-area:4/2/5/3}
+  .fit .a-sum{grid-area:3/3/4/4}
+  .fit .a-ins{grid-area:4/3/5/4}
+  .fit .slogan{grid-area:5/3/6/4;margin:0;border:2px solid var(--gd);font-size:17px}
+  .fit .a-hist{grid-area:5/1/6/3}
+  .fit .a-sig,.fit .a-oi,.fit .sec.sg .a-tv,.fit .sec.tr .a-b2{display:none}
+  .fit .sec.sg .a-sig,.fit .sec.tr .a-oi{display:flex}
+
+  .fit .a-tv #NIFTY-tvSym{display:none}
+  .fit #sec-NIFTY .a-tv h2>span:first-child::after{content:" \\2013  NIFTY 50"}
+  .fit [id$="-tvz"],.fit [id$="-tvt"]{display:none}
+  .fit [id$="-tvw"]{display:block!important;flex:1;min-height:0}
+  .fit .tv,.fit .tv.big{height:100%}
+  .fit .sc{flex:1;min-height:0;overflow:hidden}
+  .fit .sc svg{width:100%;height:100%;min-width:0!important}
+  .fit .a-b1 .sc text,.fit .a-b2 .sc text{font-size:17px}
+  .fit .a-b1 .sc text[font-size="9"],.fit .a-b2 .sc text[font-size="9"]{display:none}
+  .fit .a-oi .sc text{font-size:16px}
+  .fit .panel [id$="-m1"],.fit .panel [id$="-m2"]{flex:none;font-size:11px}
+  .fit .panel [id$="-m1"] small,.fit .panel [id$="-m2"] small{display:flex;justify-content:space-between;color:var(--mut)}
+  .fit .panel [id$="-m1"],.fit .panel [id$="-m2"]{display:flex;align-items:center;gap:14px;white-space:nowrap}
+  .fit .panel [id$="-m1"] small,.fit .panel [id$="-m2"] small{flex:1;margin:0}
+  .fit .panel .mb{margin:0;gap:4px}.fit .panel .mb em{display:none}.fit .panel .mb span{width:auto}.fit .panel .mb b{min-width:0}
+  .fit .wrap{flex:1;min-height:0;max-height:none}
+  .fit .bw{margin:2px 0 0;flex:none}
+  .fit .bw .wrap{height:450px}
+  .fit .a-hist.open{grid-area:3/1/6/3;z-index:5;background:#050e26}
+  .fit .a-hist.open>.wrap{display:none}
+  .fit .tl th,.fit .tl td{padding:3px 5px}
+  .fit .sr{padding:2px}.fit .ib{padding:2px 0}`;
+
+  const style = document.createElement("style");
+  style.textContent = css;
+  document.head.appendChild(style);
+
+  CFGS.forEach(c => {
+    const K = c.k, $ = id => document.getElementById(K + "-" + id), sec = document.getElementById("sec-" + K);
+    const tag = (id, cls) => { const p = $(id).closest(".panel"); p.classList.add(cls); return p; };
+    tag("tp", "a-tp"); tag("tvw", "a-tv"); tag("spC", "a-sig"); tag("oiC", "a-oi"); tag("ins", "a-ins");
+    const b1 = tag("b1", "a-b1"), b2 = tag("b2", "a-b2"), hist = tag("hist", "a-hist");
+    sec.querySelector(".sumbox").closest(".panel").classList.add("a-sum");
+
+    // jo cheezein image me alag box nahi hain unko sahi panel ke andar rakha
+    b1.appendChild($("m1"));
+    b2.appendChild($("m2"));
+    $("ins").after($("tpN"));
+    hist.querySelector("h2").after($("wr"));
+
+    // Signal chart aur Day Trend ke toggle button
+    const btn = (panel, label, cls) => {
+      const b = document.createElement("button");
+      b.className = "alt";
+      b.textContent = label;
+      b.onclick = () => sec.classList.toggle(cls);
+      panel.querySelector("h2").appendChild(b);
+    };
+    btn(tag("tvw", "a-tv"), "Signal chart", "sg");
+    btn(tag("spC", "a-sig"), "Live chart", "sg");
+    btn(b2, "Day Trend", "tr");
+    btn(tag("oiC", "a-oi"), "Chg OI", "tr");
+
+    hist.querySelector(".bw").addEventListener("toggle", e => hist.classList.toggle("open", e.target.open));
+  });
+
+  function rename() {
+    document.querySelectorAll("#tab-NIFTY .tn, .sumbox .sr b").forEach(el => {
+      const t = el.firstChild;
+      if (t && t.nodeType === 3 && t.nodeValue.trim() === "NIFTY") t.nodeValue = "NIFTY 50";
+    });
+  }
+  new MutationObserver(rename).observe(document.getElementById("secs"), { childList: true, subtree: true });
+
+  const media = [];
+  for (const sheet of document.styleSheets) {
+    try { for (const r of sheet.cssRules) if (r.media) media.push({ r, q: r.media.mediaText }); } catch (e) {}
+  }
+  function fit() {
+    const w = window.innerWidth, h = window.innerHeight, on = w > h, b = document.body.style;
+    document.documentElement.classList.toggle("fit", on);
+    media.forEach(m => { m.r.media.mediaText = on ? "not all" : m.q; });
+    const s = Math.min(w / BASE_W, h / BASE_H);
+    b.width = on ? w / s + "px" : "";
+    b.height = on ? h / s + "px" : "";
+    b.transform = on ? "scale(" + s + ")" : "";
+  }
+  rename();
+  window.addEventListener("resize", fit);
+  fit();
+})();
+</script>
+</body></html>
