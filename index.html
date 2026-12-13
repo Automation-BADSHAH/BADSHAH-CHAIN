@@ -62,54 +62,104 @@ button.on{border-color:var(--g);color:var(--g);background:rgba(57,255,20,.14)}
 .tfb button,.tvc>button{padding:2px 9px;font-size:11px;font-weight:600}
 .tv{height:430px;border-radius:8px;overflow:hidden;background:#0b1226}.tv.big{height:720px}
 @media(max-width:1000px){.g4{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}}
-@media(max-width:560px){.g4{grid-template-columns:1fr}.hr{width:100%;justify-content:space-between}.tv{height:340px}.tv.big{height:560px}}</style></head><body>
-<header><div class="brand"><div class="logo">&#128081;</div><div><h1>BADSHAH TRADE PRO</h1><small>ANALYZE &bull; PLAN &bull; TRADE &bull; WIN</small></div></div><div class="tabs" id="tabs"></div><div class="hr"><div><div id="clkD" class="m"></div><div id="clk">--</div></div></div></header>
+@media(max-width:560px){.g4{grid-template-columns:1fr}.hr{width:100%;justify-content:space-between}.tv{height:340px}.tv.big{height:560px}}
+/* ===== Badshah Trade Pro v2 (mockup style, gold accents) ===== */
+:root{--gd:#ffb300}
+header{border-bottom:2px solid var(--gd)!important;box-shadow:0 0 22px rgba(255,179,0,.45)!important}
+h1{background:linear-gradient(90deg,#fff1b8,#ffb300)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;font-size:23px}
+.brand small{color:var(--gd)}
+.logo{position:relative;font-size:38px}.logo .cr{position:absolute;top:-13px;left:8px;font-size:17px}
+.p-y{border-color:var(--gd)!important;box-shadow:0 0 14px rgba(255,179,0,.4)!important}
+th{color:var(--gd)}
+.tabs button.tab{display:grid;grid-template-columns:auto 1fr;column-gap:9px;row-gap:0;text-align:left;padding:5px 14px;min-width:178px;align-items:center;color:var(--tx)}
+.tab .ti{grid-row:1/4;font-size:17px;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.09);border:1px solid currentColor}
+.tab[id="tab-NIFTY"] .ti{color:#ffb300}.tab[id="tab-BTC"] .ti{color:#ff9100}.tab[id="tab-ETH"] .ti{color:#b388ff}
+.tab .tn{font-size:13px;font-weight:800}.tab .tp2{font-size:15px;font-weight:700;color:#fff}.tab .tc{font-size:10.5px;font-weight:600;min-height:13px}
+.tab.on{background:rgba(255,179,0,.10);box-shadow:0 0 12px rgba(255,179,0,.5),inset 0 0 0 1px var(--gd)}
+.hr{gap:12px}.hr .chip{font-weight:700}
+.ib2{width:34px;height:34px;border-radius:50%;padding:0;font-size:15px;line-height:1}.ib2.on{border-color:var(--g);color:var(--g)}
+@media(min-width:1001px){.g4{grid-template-columns:1.15fr 1fr 1fr 1.2fr}}
+.tp .box{padding:10px 16px}.brow{display:flex;align-items:center;justify-content:center;gap:14px}.dico{font-size:38px}
+.qt{margin-top:6px;font-style:italic;font-size:12px;color:var(--gd)}
+.lr{display:flex;justify-content:space-between;padding:6px 2px;border-bottom:1px solid #1a2336;font-size:13px}.lr b{font-size:13px}
+.dd summary{cursor:pointer;color:var(--mut);font-size:11px;margin-top:8px}.dd .dtl{line-height:1.8;font-size:12px;margin-top:4px}
+.pill{padding:2px 14px;border:1.5px solid var(--gd);border-radius:20px;font-weight:700;font-size:12px;color:var(--gd);background:rgba(255,179,0,.1);text-transform:none;letter-spacing:0}
+.gauge{max-width:230px;margin:0 auto}.gl{text-align:center;font-weight:800;font-size:16px;margin-top:-2px}
+.rs{display:flex;gap:8px;justify-content:space-between}.rr{display:flex;gap:8px;align-items:baseline;line-height:1.85}.rr span{width:26px;font-weight:700;color:var(--mut)}.rr b{font-size:19px}
+.deco{width:92px;flex:none;align-self:center}
+.cards{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.card{position:relative;padding:8px 12px 8px;min-height:92px}.card .top{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700}.card .ci{font-size:15px}
+.card .v{font-size:22px;font-weight:700;margin-top:2px}.card .sub{display:block;font-size:11px;font-weight:600;min-height:14px}
+.card .spk{display:block;position:absolute;right:10px;bottom:8px;width:40%;height:34px}.card .spk svg{height:34px}
+.g3{display:grid;grid-template-columns:1fr 1fr 250px;gap:12px;margin-bottom:12px}.g3 .panel{margin-bottom:0}
+.side{grid-column:3;grid-row:1/3;display:flex;flex-direction:column;gap:12px}.side .panel{margin-bottom:0}
+.sr{display:grid;grid-template-columns:1fr auto;padding:6px 4px;border-bottom:1px solid #1a2336;cursor:pointer}.sr span{font-weight:700}.sr em{grid-column:1/-1;font-style:normal;font-size:11px;text-align:right}
+.ib{padding:4px 0;font-size:12px}.ib i{font-style:normal;margin-right:6px;font-weight:700}
+.side .slogan{margin:0;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px;border-color:var(--gd);color:var(--gd);box-shadow:0 0 14px rgba(255,179,0,.4)}
+.bw{margin-top:10px}.bw>summary{cursor:pointer;color:var(--gd);font-weight:700;padding:4px 0}
+.tl{font-size:11.5px}.tl th,.tl td{text-align:center;padding:5px 6px}.tl .nt{text-align:left;color:var(--mut);white-space:normal;min-width:130px}
+@media(max-width:1100px){.g3{grid-template-columns:1fr 1fr}.side{grid-column:1/-1;grid-row:auto}}
+@media(max-width:700px){.g3{grid-template-columns:1fr}.tabs button.tab{min-width:0;flex:1}}
+</style></head><body>
+<header><div class="brand"><div class="logo"><span class="cr">&#128081;</span>&#129409;</div><div><h1>BADSHAH TRADE PRO</h1><small>ANALYZE &bull; PLAN &bull; TRADE &bull; WIN</small></div></div><div class="tabs" id="tabs"></div>
+<div class="hr"><span class="chip open" id="hmkt">--</span><div><div id="clkD" class="m"></div><div id="clk">--</div></div><button class="ib2" id="hbell" onclick="DASH[ACT].togAl()" title="Alert ON/OFF">&#128276;</button><button class="ib2" onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()" title="Fullscreen">&#9974;</button></div></header>
 <div id="secs"></div>
 <template id="tpl"><section class="sec" id="sec-§"><div class="bar"><span class="chip" id="§-status">Loading...</span><span class="chip closed" id="§-mkt">--</span><span class="chip" id="§-tData">--</span><button onclick="DASH.§.load();DASH.§.fetchHist()">&#8635; Refresh</button> <button id="§-alb" onclick="DASH.§.togAl()">Alert</button></div><div id="§-warn" class="warn"></div><main>
 
 <div class="g4">
 <div class="panel tp p-g" id="§-tp"><h2><span>&#127919; Final Trade Decision</span><span class="m" id="§-tpT"></span></h2>
-<div class="box" id="§-tpBox"><div class="big" id="§-tpSig">--</div><div class="m" id="§-tpSc"></div></div>
+<div class="box" id="§-tpBox"><div class="brow"><span class="dico" id="§-dic">&#9201;</span><div class="big" id="§-tpSig">--</div></div><div class="m" id="§-tpSc"></div><div class="qt" id="§-tpQ"></div></div>
 <table id="§-lvl" class="lt"></table><div id="§-wr" class="note"></div></div>
 
-<div class="panel p-b"><h2><span>&#128246; Signal Breakdown</span></h2><div class="rows" id="§-tpRows"></div></div>
+<div class="panel p-b"><h2><span>&#128246; Signal Breakdown</span></h2><div id="§-tpRows"></div></div>
 
-<div class="panel p-y"><h2><span>&#9878; Day Bias</span></h2><div class="lv" id="§-dayB" style="margin:0"></div></div>
+<div class="panel p-y"><h2><span>&#9878; Day Bias</span><span class="pill" id="§-dbp">--</span></h2><div id="§-dayB"></div></div>
 
 <div class="panel p-p"><h2><span>&#128081; Resistance / Support</span></h2>
-<div class="lv" style="grid-template-columns:1fr"><div><small>RESISTANCE (ATM&plusmn;8 me max CE OI)</small><b class="r" id="§-lvR">--</b> <span class="m" id="§-lvRd"></span></div>
-<div><small>SUPPORT (ATM&plusmn;8 me max PE OI)</small><b class="g" id="§-lvS">--</b> <span class="m" id="§-lvSd"></span></div></div></div>
+<div class="rs"><div>
+<div class="rr"><span>R1</span><b class="r" id="§-lvR">--</b></div><div class="rr"><span>R2</span><b class="r" id="§-lvR2">--</b></div>
+<div class="rr"><span>S1</span><b class="g" id="§-lvS">--</b></div><div class="rr"><span>S2</span><b class="g" id="§-lvS2">--</b></div></div>
+<svg class="deco" viewBox="0 0 90 70"><rect x="2" y="50" width="11" height="18" fill="#ffb300" opacity=".55"/><rect x="18" y="42" width="11" height="26" fill="#ffb300" opacity=".7"/><rect x="34" y="34" width="11" height="34" fill="#9ccc2b" opacity=".8"/><rect x="50" y="24" width="11" height="44" fill="#39ff14" opacity=".8"/><rect x="66" y="14" width="11" height="54" fill="#39ff14"/><polyline points="4,40 28,30 46,34 80,8" fill="none" stroke="#39ff14" stroke-width="3"/><polygon points="86,2 88,16 74,12" fill="#39ff14"/></svg></div>
+<div class="note"><span class="r">R1 = ATM&plusmn;8 me max CE OI</span> <span class="m" id="§-lvRd"></span><br><span class="g">S1 = ATM&plusmn;8 me max PE OI</span> <span class="m" id="§-lvSd"></span></div></div>
 </div>
 <div class="note" id="§-tpN" style="margin:8px 2px"></div>
 
-<div class="cards"><div class="card"><small>&#128200; Spot</small><div id="§-cSpot">--</div></div><div class="card"><small>&#127919; ATM</small><div class="y" id="§-cAtm">--</div></div>
-<div class="card"><small>PCR (ATM&plusmn;8 OI)</small><div id="§-cP1">--</div></div><div class="card"><small>Chg PCR (ATM&plusmn;8)</small><div id="§-cP2">--</div></div>
-<div class="card"><small>Total PCR</small><div id="§-cP3">--</div></div></div>
+<div class="cards">
+<div class="card"><div class="top"><span class="ci">&#128200;</span>Spot</div><div class="v" id="§-cSpot">--</div><span class="sub" id="§-cSpotS"></span><span class="spk" id="§-sk1"></span></div>
+<div class="card"><div class="top"><span class="ci">&#127919;</span>ATM</div><div class="v y" id="§-cAtm">--</div><span class="sub" id="§-cAtmS"></span><span class="spk" id="§-sk2"></span></div>
+<div class="card"><div class="top"><span class="ci">&#9638;</span>PCR (ATM&plusmn;8 OI)</div><div class="v" id="§-cP1">--</div><span class="sub" id="§-cP1S"></span><span class="spk" id="§-sk3"></span></div>
+<div class="card"><div class="top"><span class="ci">&#8635;</span>Chg PCR (ATM&plusmn;8)</div><div class="v" id="§-cP2">--</div><span class="sub" id="§-cP2S"></span><span class="spk" id="§-sk4"></span></div>
+<div class="card"><div class="top"><span class="ci">&#931;</span>Total PCR</div><div class="v" id="§-cP3">--</div><span class="sub" id="§-cP3S"></span><span class="spk" id="§-sk5"></span></div></div>
 
-<div class="panel tvp p-g"><h2><span>&#128200; Live Chart <span class="m" id="§-tvSym" style="text-transform:none"></span></span>
-<span class="tvc"><span class="tfb" id="§-tfb"></span><button id="§-tvz" onclick="DASH.§.tvSize()">&#9974; Bada</button><button id="§-tvt" onclick="DASH.§.tvTog()">&#9662; Hide</button></span></h2>
-<div id="§-tvw"><div id="§-tv" class="tv"></div></div></div>
-
-<div class="g2" style="margin-bottom:12px">
-<div class="panel p-b"><h2><span>CE vs PE Open Interest &mdash; ATM &plusmn;8 strikes</span></h2><div class="sc" id="§-b1"></div></div>
-<div class="panel p-g"><h2><span>Spot Trend &mdash; dot = us time ka signal (hara LONG, laal SHORT, grey WAIT)</span><span class="m" id="§-spInfo"></span></h2><div class="sc" id="§-spC"></div></div>
-</div>
-<div class="g2" style="margin-bottom:12px">
-<div class="panel p-y"><h2><span>OI &amp; Change in OI &mdash; ATM &plusmn;8 strikes</span></h2><div class="sc" id="§-b2"></div></div>
-<div class="panel p-p"><h2><span>CE vs PE Total OI &mdash; Day Trend</span><span class="lg"><i style="background:#39ff14"></i>CE<i style="background:#ff1744"></i>PE</span></h2><div class="sc" id="§-oiC"></div></div>
+<div class="g3">
+<div class="panel p-b"><h2><span>CE vs PE Open Interest &mdash; ATM &plusmn;8</span><span class="lg"><i style="background:#3d8bff"></i>CE OI<i style="background:#ff4d94"></i>PE OI</span></h2><div class="sc" id="§-b1"></div></div>
+<div class="panel p-g"><h2><span>Spot Trend &mdash; dot = signal (hara LONG, laal SHORT, grey WAIT)</span><span class="m" id="§-spInfo"></span></h2><div class="sc" id="§-spC"></div></div>
+<div class="side"><div class="panel p-b"><h2><span>Market Summary</span></h2><div class="sumbox"></div></div>
+<div class="panel p-g"><h2><span>Key Insights</span></h2><div id="§-ins"></div></div>
+<div class="slogan"><span>&#128081;</span>Trade Smart<br>Trade with Badshah</div></div>
+<div class="panel p-y"><h2><span>OI &amp; Change in OI &mdash; ATM &plusmn;8</span><span class="lg"><i style="background:#3d8bff"></i>CE<i style="background:#ff4d94"></i>PE</span></h2><div class="sc" id="§-b2"></div></div>
+<div class="panel p-p"><h2><span>CE vs PE Total OI &mdash; Day Trend</span><span class="lg"><i style="background:#3d8bff"></i>CE<i style="background:#ff4d94"></i>PE</span></h2><div class="sc" id="§-oiC"></div></div>
 </div>
 <div class="mini"><div id="§-m1"></div><div id="§-m2"></div></div>
 
-<div class="panel p-b"><h2><span>&#127942; Trade History / Signals</span><span>Date: <select id="§-dsel" onchange="DASH.§.setDate(this.value)"></select> <button onclick="DASH.§.dl()">Download CSV</button></span></h2>
-<div class="wrap"><table id="§-hist" class="hist"></table></div><div class="note" id="§-hnote"></div></div>
-<div class="slogan">Trade Smart &mdash; Trade with Badshah</div>
+<div class="panel tvp p-y"><h2><span>&#128200; Live Chart <span class="m" id="§-tvSym" style="text-transform:none"></span></span>
+<span class="tvc"><span class="tfb" id="§-tfb"></span><button id="§-tvz" onclick="DASH.§.tvSize()">&#9974; Bada</button><button id="§-tvt" onclick="DASH.§.tvTog()">&#9662; Hide</button></span></h2>
+<div id="§-tvw"><div id="§-tv" class="tv"></div></div></div>
+
+<div class="panel p-y"><h2><span>&#127942; Trade History / Signals</span><span>Date: <select id="§-dsel" onchange="DASH.§.setDate(this.value)"></select> <button onclick="DASH.§.dl()">Download CSV</button></span></h2>
+<div class="wrap"><table id="§-tlog" class="tl"></table></div>
+<details class="bw"><summary>Bar-wise detail (OI, PCR, bias, signal) &mdash; kholne ke liye tap karo</summary>
+<div class="wrap"><table id="§-hist" class="hist"></table></div><div class="note" id="§-hnote"></div></details></div>
 </main></section></template>
 <script>
 const CFGS=[
 {k:"NIFTY",tv:"NSE:NIFTY",url:"https://script.google.com/macros/s/AKfycbxLwtapw_RD4T4KQfdLRI3mL2Qq7vopscHbttW3r7vxM7yGwVZoCC0pi4zIS4daNG74zw/exec",h24:false,px:()=>10,dp:0},
 {k:"BTC",tv:"BINANCE:BTCUSDT",url:"https://script.google.com/macros/s/AKfycbzbVNjZeyS4vRn4DHA_mXWElNxGFsKQEg6sBxua6K-iH7tSkpA2TSTmJlGcvxc9tt4z/exec",asset:"BTC",exp:0,h24:true,px:s=>s*0.0004,dp:0},
 {k:"ETH",tv:"BINANCE:ETHUSDT",url:"https://script.google.com/macros/s/AKfycbzbVNjZeyS4vRn4DHA_mXWElNxGFsKQEg6sBxua6K-iH7tSkpA2TSTmJlGcvxc9tt4z/exec",asset:"ETH",exp:0,h24:true,px:s=>s*0.0004,dp:1}];
-const DASH={};
+const DASH={},MKT={},SUM={};let ACT="NIFTY";
+function hdrMkt(){const e=document.getElementById("hmkt");if(!e)return;const o=MKT[ACT];e.textContent=o==null?"--":o?"Market Open":"Market Closed";e.className="chip "+(o?"open":"closed")}
+function sumRender(){const h=CFGS.map(c=>{const q=SUM[c.k];if(!q)return"";const p=q.sp?q.sp.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2}):"--";
+return `<div class="sr" onclick="show('${c.k}')"><b>${c.k}</b><span>${p}</span><em class="${q.ch>=0?"g":"r"}">${q.ch!=null?(q.ch>=0?"+":"")+q.ch.toFixed(2)+" ("+(q.pp>=0?"+":"")+q.pp.toFixed(2)+"%)":""}</em></div>`}).join("");document.querySelectorAll(".sumbox").forEach(e=>e.innerHTML=h)}
 function makeDash(K,CFG){
 
 const REFRESH_MS=30000,STALE_MIN=10,
@@ -137,7 +187,7 @@ const tabSig=l=>{const e=document.getElementById("tab-"+K+"-s");if(e){e.textCont
 let D=null,HIST=[],selDate=null,lastChanged=null,alertOn=false,lastAl="",AC=null,WL=null,
 NTFY="badsha-pcr-x8n4v2k9q7m5"; // optional: ntfy app ka topic naam daalo (phone pe ntfy app se bhi push aayega, par page khula hona chahiye)
 try{alertOn=localStorage.getItem("alOn"+K)==="1";lastAl=localStorage.getItem("lastAl"+K)||""}catch(e){}
-function bl(){const nb="Notification"in window&&Notification.permission==="denied"?" (notif blocked)":"";$("alb").classList.toggle("on",alertOn);$("alb").textContent=(alertOn?"\uD83D\uDD14 Alert ON":"\uD83D\uDD15 Alert OFF")+nb}
+function bl(){const nb="Notification"in window&&Notification.permission==="denied"?" (notif blocked)":"";$("alb").classList.toggle("on",alertOn);$("alb").textContent=(alertOn?"\uD83D\uDD14 Alert ON":"\uD83D\uDD15 Alert OFF")+nb;if(ACT===K){const hb=document.getElementById("hbell");if(hb)hb.classList.toggle("on",alertOn)}}
 function togAl(){alertOn=!alertOn;try{localStorage.setItem("alOn"+K,alertOn?"1":"0")}catch(e){}
 if(alertOn){beep();try{if("Notification"in window&&Notification.permission==="default")Notification.requestPermission().then(bl);if(navigator.wakeLock)navigator.wakeLock.request("screen").then(l=>WL=l).catch(()=>{})}catch(e){}}else{try{WL&&WL.release()}catch(e){}}bl()}
 function notify(t,b){try{if(!("Notification"in window)||Notification.permission!=="granted")return;
@@ -177,21 +227,59 @@ lab=(bias<0&&raw==="LONG")||(bias>0&&raw==="SHORT")?"WAIT":raw; // day bias ke u
 return{s,t,fl,px,d,dc,dp,m,p:bs(p),c:bs(c),bias,raw,lab}}
 const SC={LONG:["#39ff14","rgba(57,255,20,.12)"],SHORT:["#ff1744","rgba(255,23,68,.14)"],WAIT:["#ffd54f","rgba(255,213,79,.10)"]};
 
+// ---- mockup helpers: score /100, sparkline, cards, live levels, trade log ----
+const scr=s=>Math.min(99,Math.round(40+Math.abs(s.s)*12+Math.abs(s.c)*20));
+const spk=(v,c)=>{if(v.length<2)return"";const mn=Math.min(...v),mx=Math.max(...v),rg=(mx-mn)||1,p=v.map((q,i)=>(i/(v.length-1)*100).toFixed(1)+","+(32-(q-mn)/rg*28).toFixed(1)).join(" ");
+return `<svg viewBox="0 0 100 34" preserveAspectRatio="none"><polygon points="0,34 ${p} 100,34" fill="${c}" opacity=".15"/><polyline fill="none" stroke="${c}" stroke-width="2" vector-effect="non-scaling-stroke" points="${p}"/></svg>`};
+function cardX(a){const sp=D.spot||(a.length?a[a.length-1].spot:0),o=(a.find(r=>r.spot>0)||{}).spot,ch=ok(o)&&sp?sp-o:null,pp=ch!=null&&o?ch/o*100:null,
+dl=(v,d)=>ok(v)?`<span class="${v>=0?"g":"r"}">${v>=0?"\u25B2":"\u25BC"} ${Math.abs(v).toFixed(d)}</span>`:"&nbsp;",
+ser=k=>a.map(r=>r[k]).filter(ok),dd=v=>v.length>1?v[v.length-1]-v[v.length-2]:null,
+ps=ser("apcr").length>1?ser("apcr"):ser("pcr"),cs=ser("acpcr").length>1?ser("acpcr"):ser("cpcr"),ts=ser("pcr");
+$("cSpotS").innerHTML=ch!=null?dl(ch,2)+" <span class='m'>("+(pp>=0?"+":"")+pp.toFixed(2)+"%) vs day open</span>":"&nbsp;";
+$("sk1").innerHTML=spk(a.map(r=>r.spot>0?r.spot:null).filter(ok),"#4fc3f7");
+$("cAtmS").innerHTML=D.atm&&sp?dl(sp-D.atm,2)+" <span class='m'>spot vs ATM</span>":"&nbsp;";$("sk2").innerHTML=spk(ser("atm"),"#ff4081");
+$("cP1S").innerHTML=dl(dd(ps),2);$("sk3").innerHTML=spk(ps,"#4fc3f7");
+$("cP2S").innerHTML=dl(dd(cs),2);$("sk4").innerHTML=spk(cs,"#39ff14");
+$("cP3S").innerHTML=dl(dd(ts),2);$("sk5").innerHTML=spk(ts,"#b388ff");
+SUM[K]={sp,ch,pp};sumRender();
+const te=document.getElementById("tab-"+K+"-p"),tc=document.getElementById("tab-"+K+"-c");
+if(te&&sp)te.textContent=sp.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+if(tc)tc.innerHTML=ch!=null?`<span class="${ch>=0?"g":"r"}">${ch>=0?"\u25B2":"\u25BC"} ${Math.abs(ch).toFixed(2)} (${pp>=0?"+":""}${pp.toFixed(2)}%)</span>`:""}
+function liveLv(lab){const n=near8(),sp=D&&D.spot;if(!sp)return null;const sup=n.filter(r=>r.k<=sp).sort((x,y)=>y.peOI-x.peOI)[0],res=n.filter(r=>r.k>sp).sort((x,y)=>y.ceOI-x.ceOI)[0];if(!sup||!res)return null;
+const sl=lab==="LONG"?+(sup.k-CFG.px(sp)).toFixed(CFG.dp):+(res.k+CFG.px(sp)).toFixed(CFG.dp),tg=lab==="LONG"?res.k:sup.k,rk=Math.abs(sp-sl),rw=lab==="LONG"?tg-sp:sp-tg;return{sl,tg,rr:rk?rw/rk:0}}
+function tlog(a,sg){const T=sg.trades.slice().reverse(),latestD=HIST.length?HIST[HIST.length-1].d:"",last=a[a.length-1],ls=sg[a.length-1],act=T.find(x=>x.act&&x.d===latestD),
+dcl={BULL:"g",BEAR:"r",RANGE:"y"},dnm={BULL:"Bullish",BEAR:"Bearish",RANGE:"Neutral"},pill=(t,c)=>`<span class="s" style="background:${c}">${t}</span>`,stc={Active:"#39ff14",Pending:"#ffb300",Closed:"#8a96b3"},
+row=(tm,dec,score,dy,en,sl,tg,rr,st,nt)=>`<tr><td>${tm}</td><td><b>${K}</b></td><td>${pill(dec,SC[dec][0])}</td><td>${score}</td><td class="${dcl[dy]||""}"><b>${dnm[dy]||dy}</b></td><td>${en}</td><td class="r">${sl}</td><td class="g">${tg}</td><td>${rr}</td><td>${pill(st,stc[st])}</td><td class="nt">${nt}</td></tr>`;
+let h="<tr><th>Time (IST)</th><th>Symbol</th><th>Decision</th><th>Signal Score</th><th>Day Bias</th><th>Entry</th><th>SL</th><th>Target</th><th>R:R</th><th>Status</th><th>Note</th></tr>";
+if(!act&&last)h+=row(last.t.slice(0,5),"WAIT",ls?scr(ls):"--",dayLab(last),"--","--","--","--","Pending",ls&&ls.L0!=="WAIT"?ls.L0+" pending, 1 bar aur chahiye":"No clear direction");
+T.forEach(x=>{const live=x.act&&x.d===latestD,dec=x.dir>0?"LONG":"SHORT",lv=live?liveLv(dec):null,pl=live&&D&&D.spot?x.dir*(D.spot-x.en):x.p;
+h+=row(x.tm,dec,x.sc,x.bs,f2(x.en),lv?lv.sl:"--",lv?lv.tg:"--",lv?"1 : "+Math.max(lv.rr,0).toFixed(1):"--",live?"Active":"Closed",live?"Running "+sgn(pl)+" pts":(x.act?"EOD exit ":"Exit ")+f2(x.ex)+" | "+sgn(x.p)+" pts "+(x.p>0?"\u2714":"\u2718"))});
+$("tlog").innerHTML=h}
+
 function near8(){if(!D)return[];let i=D.list.findIndex(r=>r.k===D.atm);if(i<0)i=Math.floor(D.list.length/2);return D.list.slice(Math.max(0,i-8),i+9)}
 function tp(){if(!D)return;
 const day=HIST.length?HIST[HIST.length-1].d:"",a=HIST.filter(r=>r.d===day),SG=sigs(a),s=a.length?SG[a.length-1]:null,n=near8(),sp=D.spot||(a.length?a[a.length-1].spot:0);
 const sup=n.filter(r=>r.k<=sp).sort((x,y)=>y.peOI-x.peOI)[0],res=n.filter(r=>r.k>sp).sort((x,y)=>y.ceOI-x.ceOI)[0];
 $("lvR").textContent=res?res.k:"--";$("lvRd").textContent=res?"("+Math.round(res.k-sp)+" pts upar | CE OI "+cmp(res.ceOI)+")":"";
 $("lvS").textContent=sup?sup.k:"--";$("lvSd").textContent=sup?"("+Math.round(sp-sup.k)+" pts neeche | PE OI "+cmp(sup.peOI)+")":"";
+const r2=n.filter(r=>r.k>sp).sort((x,y)=>y.ceOI-x.ceOI)[1],s2=n.filter(r=>r.k<=sp).sort((x,y)=>y.peOI-x.peOI)[1];
+$("lvR2").textContent=r2?r2.k:"--";$("lvS2").textContent=s2?s2.k:"--";cardX(a);
 const L=a.length?a[a.length-1]:{ceOC:D.t.ceOC,peOC:D.t.peOC},b=bs(L),bi=b<=BEAR?-1:b>=BULL?1:0,ps=(1+b)*50,nt=(L.ceOC<0?" | call UNWINDING":"")+(L.peOC<0?" | put UNWINDING":"");
-$("dayB").innerHTML=`<div style="grid-column:1/-1"><small>DAY BIAS (poore din ka OI)</small><b class="${bi<0?"r":bi>0?"g":"y"}">${bi<0?"BEARISH TREND DAY":bi>0?"BULLISH TREND DAY":"RANGE / NO CLEAR TREND"}</b> <span class="m">| Put side ${ps.toFixed(0)}% vs Call side ${(100-ps).toFixed(0)}%${nt} | ${bi?"sirf "+(bi<0?"SHORT":"LONG")+" side trade karo, ulta signal ignore":"range day: level pe chhota trade, trend follow mat karo"}</span></div>`;
-if(!s){$("tpSig").textContent="WAIT";$("tpRows").innerHTML="History jama ho rahi hai: <b>"+a.length+"/"+(LB+1)+"</b> bars."+(DG&&DG.tot>0&&!DG.use?"<br><span class='y'>HISTORY sheet me "+DG.tot+" rows hain par ΔOI (L, M, N columns) khali hain. api.gs ke 3 edits check karo.</span>":"")+"<br><span class='m'>Day Bias upar abhi ke live OI se bana hai. Signal ke liye bars chahiye.</span>";return}
+const gl=bi<0?"Bearish":bi>0?"Bullish":"Neutral",gc=bi<0?"#ff1744":bi>0?"#39ff14":"#ffb300";
+$("dbp").textContent=gl;$("dbp").style.color=gc;$("dbp").style.borderColor=gc;
+$("dayB").innerHTML=`<svg viewBox="0 0 200 112" class="gauge"><defs><linearGradient id="gg${K}" x1="0" x2="1"><stop offset="0" stop-color="#ff1744"/><stop offset=".5" stop-color="#ffb300"/><stop offset="1" stop-color="#39ff14"/></linearGradient></defs><path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#1c2640" stroke-width="16" stroke-linecap="round"/><path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="url(#gg${K})" stroke-width="11" stroke-linecap="round"/><line x1="100" y1="100" x2="100" y2="34" stroke="#fff" stroke-width="3" stroke-linecap="round" transform="rotate(${(b*90).toFixed(1)} 100 100)"/><circle cx="100" cy="100" r="7" fill="#fff"/><text x="14" y="111" font-size="9" fill="#ff5252">BEAR</text><text x="186" y="111" font-size="9" fill="#39ff14" text-anchor="end">BULL</text></svg><div class="gl" style="color:${gc}">${gl}</div><div class="note" style="text-align:center">Put side ${ps.toFixed(0)}% vs Call side ${(100-ps).toFixed(0)}%${nt} | ${bi?"sirf "+(bi<0?"SHORT":"LONG")+" side trade karo, ulta signal ignore":"range day: level pe chhota trade, trend follow mat karo"}</div>`;
+const ipc=ratio(n.reduce((x,r)=>x+r.peOI,0),n.reduce((x,r)=>x+r.ceOI,0)),pT=ipc>=1.2?"Bullish side":ipc<=.8?"Bearish side":"Balanced",oS=sup&&res?(sup.peOI>=res.ceOI?"OI Support Strong":"OI Resistance Strong"):"OI levels loading";
+$("ins").innerHTML=`<div class="ib"><i class="${bi>0?"g":bi<0?"r":"y"}">\u2714</i>Market in <b>${gl}</b> Zone</div><div class="ib"><i class="y">\u2714</i>PCR ${pT} at <b>${f2(ipc)}</b></div><div class="ib"><i class="${oS.includes("Support")?"g":"r"}">\u2714</i>${oS}</div>`;
+if(!s){$("tpSig").textContent="WAIT";$("tpSc").textContent="Score: -- / 100";$("tpQ").textContent="\u201CLet Market Confirm\u2026\u201D";$("dic").textContent="\u23F1";$("tpRows").innerHTML="History jama ho rahi hai: <b>"+a.length+"/"+(LB+1)+"</b> bars."+(DG&&DG.tot>0&&!DG.use?"<br><span class='y'>HISTORY sheet me "+DG.tot+" rows hain par ΔOI (L, M, N columns) khali hain. api.gs ke 3 edits check karo.</span>":"")+"<br><span class='m'>Day Bias upar abhi ke live OI se bana hai. Signal ke liye bars chahiye.</span>";return}
 const col=SC[s.lab];$("tpSig").textContent=s.lab;tabSig(s.lab);$("tpSig").style.color=col[0];$("tpBox").style.borderColor=col[0];$("tpBox").style.background=col[1];
-$("tpSc").textContent="score "+s.s+"/3"+(s.lab!=="WAIT"?" | since "+s.tm:s.L0!=="WAIT"?" | "+s.L0+" pending, 1 bar aur chahiye":"");
+$("tpSc").textContent="Score: "+scr(s)+" / 100 | "+s.s+"/3"+(s.lab!=="WAIT"?" | since "+s.tm:s.L0!=="WAIT"?" | "+s.L0+" pending, 1 bar aur chahiye":"");
+$("tpQ").textContent="\u201C"+({LONG:"Trend Saath Hai, Long Side",SHORT:"Short Side, Discipline Rakho",WAIT:"Let Market Confirm\u2026"}[s.lab])+"\u201D";$("dic").textContent={LONG:"\uD83D\uDCC8",SHORT:"\uD83D\uDCC9",WAIT:"\u23F1"}[s.lab];
 const row=(v,txt)=>`<div><b class="${v>0?"g":v<0?"r":"y"}">${v>0?"&#9650;":v<0?"&#9660;":"&#9644;"}</b> ${txt}</div>`;
-$("tpRows").innerHTML=row(s.t,`<b>OI bias</b> ${(s.p*100).toFixed(0)}% &rarr; ${(s.c*100).toFixed(0)}% (15 min, +ve = put side) ${s.t>0?"rising = bullish":s.t<0?"falling = bearish":"flat = koi direction nahi"}`)+
+const dtl=row(s.t,`<b>OI bias</b> ${(s.p*100).toFixed(0)}% &rarr; ${(s.c*100).toFixed(0)}% (15 min, +ve = put side) ${s.t>0?"rising = bullish":s.t<0?"falling = bearish":"flat = koi direction nahi"}`)+
 row(s.fl,`<b>OI flow</b> CE ${sgn(s.dc)} | PE ${sgn(s.dp)} ${s.fl>0?"(call writers nikal rahe / put writing)":s.fl<0?"(call writing / put unwinding)":"(saaf nahi)"}`)+
 row(s.px,`<b>Price</b> 15 min me ${s.m>=0?"+":""}${s.m.toFixed(1)} pts ${s.px?"confirm":"flat"}`);
+const lr=(l,v,c)=>`<div class="lr"><span>${l}</span><b class="${c}">${v}</b></div>`;
+$("tpRows").innerHTML=lr("Trend Strength",bi>0?"Bullish":bi<0?"Bearish":"Neutral",bi>0?"g":bi<0?"r":"y")+lr("Momentum",s.px?"Strong":"Weak",s.px?"g":"r")+lr("PCR Signal",s.t>0?"Bullish":s.t<0?"Bearish":"Neutral",s.t>0?"g":s.t<0?"r":"y")+lr("OI Analysis",s.fl>0?"Support":s.fl<0?"Resistance":"Sideways",s.fl>0?"g":s.fl<0?"r":"y")+`<details class="dd"><summary>Detail dekho</summary><div class="dtl">${dtl}</div></details>`;
 let en=sp,sl=null,tg=null;if(s.lab!=="WAIT"&&sup&&res){if(s.lab==="LONG"){sl=+(sup.k-CFG.px(sp)).toFixed(CFG.dp);tg=res.k}else{sl=+(res.k+CFG.px(sp)).toFixed(CFG.dp);tg=sup.k}}
 if(sl!=null){const rk=Math.abs(en-sl),rw=s.lab==="LONG"?tg-en:en-tg,rr=rk?rw/rk:0,vd=rw<=0?["\u2718 target nahi","r"]:rr>=1.5?["\u2714 layak","g"]:rr>=1?["~ theek","y"]:["\u2718 skip, reward kam","r"];
 $("lvl").innerHTML=`<tr><td>Entry</td><td><b>${(en-CFG.px(en)/2).toFixed(CFG.dp)}\u2013${(en+CFG.px(en)/2).toFixed(CFG.dp)}</b></td></tr><tr><td>SL</td><td class="r"><b>${sl}</b> (${rk.toFixed(CFG.dp)} pts)</td></tr><tr><td>Target</td><td class="g"><b>${tg}</b> (${rw.toFixed(CFG.dp)} pts)</td></tr><tr><td>R : R</td><td><b>1 : ${Math.max(rr,0).toFixed(1)}</b> <b class="${vd[1]}">${vd[0]}</b></td></tr>`}
@@ -237,7 +325,7 @@ function sb(el,rows,ka,kb,pl){const n=rows.length,L=50,gw=64,bw=24,W=L+n*gw+10,H
 const vs=rows.flatMap(r=>[r[ka],r[kb]]),mx=Math.max(0,...vs),mn=Math.min(0,...vs),rg=(mx-mn)||1,y=v=>T+(mx-v)/rg*(H-T-B);
 let h=`<svg viewBox="0 0 ${W} ${H}" style="min-width:${W*.85|0}px"><line x1="${L}" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="#3a4766"/><text x="${L-4}" y="${y(mx)+3}" text-anchor="end" font-size="9" fill="#9fc4ff">${cmp(mx)}</text>`;
 rows.forEach((r,i)=>{const gx=L+i*gw,A=r.k===D.atm,p=r[kb]/(r[ka]||1);if(r.k===SELK)h+=`<rect x="${gx}" y="${T-14}" width="${gw}" height="${H-T-B+54}" fill="rgba(255,213,79,.16)" stroke="#ffd54f" stroke-width="2"/>`;if(A)h+=`<rect x="${gx}" y="${T-14}" width="${gw}" height="${H-T-B+54}" fill="rgba(79,195,247,.14)"/>`;
-[[r[ka],"#39ff14"],[r[kb],"#ff1744"]].forEach(([v,c],j)=>{const x=gx+8+j*(bw+4),y1=y(v),yt=Math.min(y(0),y1);
+[[r[ka],"#3d8bff"],[r[kb],"#ff4d94"]].forEach(([v,c],j)=>{const x=gx+8+j*(bw+4),y1=y(v),yt=Math.min(y(0),y1);
 h+=`<rect x="${x}" y="${yt}" width="${bw}" height="${Math.max(1,Math.abs(y1-y(0)))}" fill="${c}"/><text x="${x+bw/2}" y="${yt-3}" text-anchor="middle" font-size="9" font-weight="700" fill="#e6ebf5">${cmp(v)}</text>`});
 h+=`<text x="${gx+gw/2}" y="${H-B+16}" text-anchor="middle" font-size="11" font-weight="700" fill="${A?"#4fc3f7":"#ffd54f"}">${r.k}</text><text x="${gx+gw/2}" y="${H-B+32}" text-anchor="middle" font-size="11" font-weight="700" fill="${p>=1?"#39ff14":"#ff5252"}">${f2(p)}</text><rect x="${gx}" y="${T-14}" width="${gw}" height="${H-T-B+54}" fill="transparent" style="cursor:pointer" onclick="DASH.${K}.selK(${r.k})"/>`});
 el.innerHTML=h+`<text x="2" y="${H-B+32}" font-size="10" fill="#9fc4ff">${pl}</text></svg>`}
@@ -245,10 +333,10 @@ el.innerHTML=h+`<text x="2" y="${H-B+32}" font-size="10" fill="#9fc4ff">${pl}</t
 function render(){if(!D)return;const n=near8(),S=k=>n.reduce((x,r)=>x+r[k],0),t=D.t;
 $("cSpot").textContent=D.spot?D.spot.toFixed(2):"--";$("cAtm").textContent=D.atm||"--";
 const p1=ratio(S("peOI"),S("ceOI")),p2=ratio(S("peOC"),S("ceOC")),p3=ratio(t.peOI,t.ceOI);
-[["cP1",p1],["cP2",p2],["cP3",p3]].forEach(([id,v])=>{$(id).textContent=f2(v);$(id).className=pc(v)});
+[["cP1",p1],["cP2",p2],["cP3",p3]].forEach(([id,v])=>{$(id).textContent=f2(v);$(id).className="v "+pc(v)});
 sb($("b1"),n,"ceOI","peOI","OI PCR");sb($("b2"),n,"ceOC","peOC","CHG PCR");
 mini("m1","TOTAL OI (ATM\u00B18)",S("ceOI"),S("peOI"));mini("m2","TOTAL CHG OI (ATM\u00B18)",S("ceOC"),S("peOC"));tp()}
-function mini(id,t,a,b){const m=Math.max(Math.abs(a),Math.abs(b),1),p=ratio(b,a);$(id).innerHTML=`<small><span>${t}</span><b class="${pc(p)}">PCR ${f2(p)}</b></small>`+[["CE",a,"#39ff14"],["PE",b,"#ff1744"]].map(([n,v,c])=>`<div class="mb"><span>${n}</span><em><i style="width:${Math.abs(v)/m*100}%;background:${c}"></i></em><b>${cmp(v)}</b></div>`).join("")}
+function mini(id,t,a,b){const m=Math.max(Math.abs(a),Math.abs(b),1),p=ratio(b,a);$(id).innerHTML=`<small><span>${t}</span><b class="${pc(p)}">PCR ${f2(p)}</b></small>`+[["CE",a,"#3d8bff"],["PE",b,"#ff4d94"]].map(([n,v,c])=>`<div class="mb"><span>${n}</span><em><i style="width:${Math.abs(v)/m*100}%;background:${c}"></i></em><b>${cmp(v)}</b></div>`).join("")}
 
 // ---- history ----
 const MON={Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
@@ -261,15 +349,15 @@ function sigs(a){const o=[],trades=[];let i=0;o.trades=trades;
 while(i<a.length){let j=i;while(j<a.length&&a[j].d===a[i].d)j++;const day=a.slice(i,j),raw=day.map((r,k)=>sig(day,k));let st="WAIT",c=0,sk=-1,cur=null;
 const close=(x,k)=>{x.ex=day[k].spot;x.p=x.dir*(x.ex-x.en)};
 raw.forEach((s,k)=>{const L=s?s.lab:"WAIT",pL=k&&raw[k-1]?raw[k-1].lab:"WAIT";
-if(st==="WAIT"){if(L!=="WAIT"&&L===pL){st=L;sk=k;c=0;cur={d:day[k].d,dir:L==="LONG"?1:-1,en:day[k].spot};trades.push(cur)}}
+if(st==="WAIT"){if(L!=="WAIT"&&L===pL){st=L;sk=k;c=0;cur={d:day[k].d,dir:L==="LONG"?1:-1,en:day[k].spot,tm:day[k].t.slice(0,5),sc:scr(s),bs:dayLab(day[k])};trades.push(cur)}}
 else if(L===st)c=0;else if(++c>=2){st="WAIT";c=0;close(cur,k);cur=null}
 o.push(s?{...s,L0:L,lab:st,ix:sk,tm:st==="WAIT"?null:day[sk].t.slice(0,5),en:st==="WAIT"?null:day[sk].spot}:null)});
-if(cur)close(cur,day.length-1);i=j}return o}
+if(cur){close(cur,day.length-1);cur.act=true}i=j}return o}
 function renderHist(){const{dates,latest,cur,a}=dayRows();if(!a.length){$("hnote").textContent=DG?"HISTORY sheet se "+DG.tot+" rows aayi, ΔOI wali "+DG.use+". Agar ΔOI wali 0 hai to sheet ke L, M, N columns (CALL ΔOI $, PUT ΔOI $, ATM) khali hain: api.gs ke 3 edits check karo, phir 5-10 min ruko.":"History khali hai.";return}
 $("dsel").innerHTML=dates.slice().reverse().map((d,i)=>`<option value="${d}">${d}${i?"":" (Latest)"}</option>`).join("")+'<option value="ALL">All days</option>';$("dsel").value=cur;
-const sg=sigs(a),lab=a.map(r=>r.t.slice(0,5)),dc=sg.map(s=>s?SC[s.lab][0]:"#777");
+const sg=sigs(a),lab=a.map(r=>r.t.slice(0,5)),dc=sg.map(s=>s?SC[s.lab][0]:"#777");tlog(a,sg);
 lc($("spC"),lab,[{v:a.map(r=>r.spot>0?r.spot:null),c:"#ffd54f"}],dc);
-lc($("oiC"),lab,[{v:a.map(r=>r.ceOI),c:"#39ff14"},{v:a.map(r=>r.peOI),c:"#ff1744"}]);
+lc($("oiC"),lab,[{v:a.map(r=>r.ceOI),c:"#3d8bff"},{v:a.map(r=>r.peOI),c:"#ff4d94"}]);
 const l=a[a.length-1];$("spInfo").textContent="Open "+(a.find(r=>r.spot>0)||{spot:0}).spot.toFixed(2)+" \u2192 Abhi "+(+l.spot).toFixed(2);
 const DCL={BULL:"g",BEAR:"r",RANGE:"y"};
 let h="<tr><th>#<br>Date</th><th>Time<br>Spot</th><th>ATM</th><th>CE OI<br>Chg</th><th>PE OI<br>Chg</th><th>PCR<br>Chg PCR</th><th>ATM PCR<br>ATM Chg</th><th>Bias</th><th>Signal</th><th>Day</th></tr>";
@@ -291,21 +379,22 @@ const sp=ok(j.spot)&&j.spot>0?j.spot:null,t={ceOI:0,peOI:0,ceOC:0,peOC:0};let at
 list.forEach(r=>{t.ceOI+=r.ceOI;t.peOI+=r.peOI;t.ceOC+=r.ceOC;t.peOC+=r.peOC;if(sp){const d=Math.abs(r.k-sp);if(d<bd){bd=d;atm=r.k}}});
 D={list,spot:sp,atm,t};if(j.changedAt&&j.changedAt!==lastChanged){lastChanged=j.changedAt;recLtp(j.changedAt);fetchHist()}else if(!HIST.length)fetchHist();
 const ist=new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Kolkata"})),m=ist.getHours()*60+ist.getMinutes(),wd=ist.getDay(),open=CFG.h24||(wd>=1&&wd<=5&&m>=555&&m<=930);
-$("mkt").textContent=open?"Market OPEN":"Market CLOSED";$("mkt").className="chip "+(open?"open":"closed");
+$("mkt").textContent=open?"Market OPEN":"Market CLOSED";$("mkt").className="chip "+(open?"open":"closed");MKT[K]=open;hdrMkt();
 const age=j.changedAt?(Date.now()-j.changedAt)/60000:null,w=$("warn");
 if(open&&age!==null&&age>STALE_MIN){w.style.display="block";w.textContent="\u26A0 Data stale: "+Math.round(age)+" min se naya data nahi aaya. Signal pe bharosa mat karo."}else w.style.display="none";
 $("status").textContent="Checked "+nowIST().t+" | auto-refresh 30s"+(j.expiry?" | Exp "+j.expiry:"")+(FB?" | \u26A0 server fail, purana data":"");render()}catch(e){$("status").textContent="Error: "+e.message+" | 8s me retry";clearTimeout(RT);RT=setTimeout(load,8000)}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){load();fetchHist();if(alertOn&&navigator.wakeLock)navigator.wakeLock.request("screen").then(l=>WL=l).catch(()=>{})}});
 bl();setTimeout(()=>{load();fetchHist();setInterval(load,REFRESH_MS)},CFG.asset==="ETH"?4000:0);
-return{load,fetchHist,togAl,dl,tr,selK,tf,tvTog,tvSize,chartInit,setDate:v=>{selDate=v;renderHist()}}
+return{bl,load,fetchHist,togAl,dl,tr,selK,tf,tvTog,tvSize,chartInit,setDate:v=>{selDate=v;renderHist()}}
 
 
 }
 function show(k){CFGS.forEach(c=>{document.getElementById("sec-"+c.k).classList.toggle("on",c.k===k);document.getElementById("tab-"+c.k).classList.toggle("on",c.k===k)});try{localStorage.setItem("tab",k)}catch(e){}
+ACT=k;hdrMkt();if(DASH[k]&&DASH[k].bl)DASH[k].bl();
 if(DASH[k]&&DASH[k].chartInit)DASH[k].chartInit()}
-setInterval(()=>{const d=new Date(),z={timeZone:"Asia/Kolkata"};document.getElementById("clkD").textContent=d.toLocaleDateString("en-GB",{...z,weekday:"long",day:"2-digit",month:"short",year:"numeric"});document.getElementById("clk").textContent=d.toLocaleTimeString("en-GB",z)},1000);
+setInterval(()=>{const d=new Date(),z={timeZone:"Asia/Kolkata"};document.getElementById("clkD").textContent=d.toLocaleDateString("en-GB",{...z,weekday:"long",day:"2-digit",month:"short",year:"numeric"});document.getElementById("clk").textContent=d.toLocaleTimeString("en-GB",z)+" IST"},1000);
 const TPL=document.getElementById("tpl").innerHTML;
-CFGS.forEach(c=>{document.getElementById("secs").insertAdjacentHTML("beforeend",TPL.replace(/§/g,c.k));document.getElementById("tabs").insertAdjacentHTML("beforeend",`<button class="tab" id="tab-${c.k}" onclick="show('${c.k}')">${c.k}<b id="tab-${c.k}-s"></b></button>`);DASH[c.k]=makeDash(c.k,c)});
+CFGS.forEach(c=>{document.getElementById("secs").insertAdjacentHTML("beforeend",TPL.replace(/§/g,c.k));document.getElementById("tabs").insertAdjacentHTML("beforeend",`<button class="tab" id="tab-${c.k}" onclick="show('${c.k}')"><span class="ti">${{NIFTY:"\u25A5",BTC:"\u20BF",ETH:"\u039E"}[c.k]}</span><span class="tn">${c.k}<b id="tab-${c.k}-s"></b></span><span class="tp2" id="tab-${c.k}-p">--</span><span class="tc" id="tab-${c.k}-c"></span></button>`);DASH[c.k]=makeDash(c.k,c)});
 let t0="NIFTY";try{t0=localStorage.getItem("tab")||t0}catch(e){}show(CFGS.some(c=>c.k===t0)?t0:"NIFTY");
 document.addEventListener("click",e=>{const t=e.target.closest(".card,.mini>div,.lv>div");if(t)t.classList.toggle("sel")});
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
