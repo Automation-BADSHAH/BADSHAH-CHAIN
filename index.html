@@ -1,65 +1,97 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Trade Dashboard: NIFTY + BTC + ETH</title>
-<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b0f17">
+<title>Badshah Trade Pro: NIFTY + BTC + ETH</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#050a18">
 <link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
-:root{--bg:#0b0f17;--card:#121826;--line:#243049;--tx:#e6ebf5;--mut:#9fc4ff;--g:#39ff14;--r:#ff1744;--y:#ffd54f;--b:#4fc3f7}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:13px Segoe UI,Arial,sans-serif}
-header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 16px;background:#10203f;border-bottom:2px solid var(--b)}
-h1{margin:0;font-size:19px;color:var(--g)}#clk{font-size:20px;font-weight:700}
+:root{--bg:#050a18;--card:#0b1226;--line:#1e2c52;--tx:#e6ebf5;--mut:#9fc4ff;--g:#39ff14;--r:#ff1744;--y:#ffd54f;--b:#4fc3f7;--p:#b388ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#10204a 0,#050a18 60%) fixed;color:var(--tx);font:13px Segoe UI,Arial,sans-serif;min-height:100vh}
+/* ---- header ---- */
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 16px;background:linear-gradient(90deg,#08122b,#0c1a3d);border-bottom:2px solid var(--b);box-shadow:0 0 18px rgba(79,195,247,.35)}
+.brand{display:flex;align-items:center;gap:10px}.logo{font-size:36px;filter:drop-shadow(0 0 8px #ffb300)}
+h1{margin:0;font-size:21px;letter-spacing:1px;background:linear-gradient(90deg,#fff,#ffd54f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand small{display:block;font-size:9.5px;letter-spacing:3px;color:var(--mut)}
+.hr{display:flex;align-items:center;gap:14px;text-align:right}#clk{font-size:19px;font-weight:700;color:#fff}.m{color:var(--mut)}
 .chip{display:inline-block;padding:3px 12px;border-radius:20px;border:1px solid var(--b);background:rgba(79,195,247,.12);font-size:12px;margin:2px}
-.chip.open{border-color:var(--g);color:var(--g)}.chip.closed{border-color:var(--r);color:#ff8a9b}
-button,select{background:#1b2438;color:var(--tx);border:1px solid var(--line);border-radius:5px;padding:3px 9px;cursor:pointer}
+.chip.open{border-color:var(--g);color:var(--g);box-shadow:0 0 8px rgba(57,255,20,.4)}.chip.closed{border-color:var(--r);color:#ff8a9b}
+button,select{background:#111b38;color:var(--tx);border:1px solid var(--line);border-radius:6px;padding:4px 10px;cursor:pointer}
 .warn{display:none;margin:10px 14px 0;padding:8px;border-radius:8px;background:rgba(255,23,68,.18);border:1px solid var(--r);text-align:center;font-weight:600}
-main{padding:12px 14px;max-width:1300px;margin:auto}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:12px}
-.panel h2{margin:0 0 8px;font-size:13px;border-left:3px solid var(--y);padding-left:8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.g{color:var(--g)}.r{color:var(--r)}.y{color:var(--y)}.m{color:var(--mut)}
-.tp{border-width:2px}.tp .big{font-size:36px;font-weight:800;letter-spacing:2px;line-height:1}
-.tp .top{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
-.tp .box{padding:8px 20px;border-radius:12px;border:2px solid;text-align:center}
-.rows{flex:1;min-width:260px;line-height:1.6}
-.lv{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:10px}
-.lv div{background:#18223a;border-radius:8px;padding:8px 12px}.lv small{display:block;color:var(--mut);font-size:10.5px;font-weight:700}
-.lv b{font-size:16px}.side{margin-left:auto;min-width:230px}.lt{width:100%;font-size:12px;margin-bottom:4px}.lt td{text-align:left!important;padding:2px 8px;border-bottom:1px solid #1a2336}.lt td:first-child{color:var(--mut);width:70px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:12px}
-.card{background:var(--card);border:1px solid var(--line);border-top:2px solid var(--b);border-radius:8px;padding:6px 10px}
-.card small{color:var(--mut);font-size:10.5px;font-weight:700;text-transform:uppercase}.card div{font-size:18px;font-weight:700}
-svg{width:100%;height:auto;display:block}.sc{overflow-x:auto}.mini{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.mini>div{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px}.mini small{color:var(--mut);font-size:10.5px;font-weight:700;display:flex;justify-content:space-between}.mb{display:flex;align-items:center;gap:6px;margin:3px 0}.mb span{width:20px;font-weight:700;font-size:11px}.mb em{flex:1;display:block}.mb i{display:block;height:10px;border-radius:3px;min-width:2px}.mb b{font-size:12px;min-width:56px;text-align:right}.note{color:var(--mut);font-size:11px;margin-top:5px}
+main{padding:12px 14px;max-width:1400px;margin:auto}
+/* ---- tabs = ticker cards ---- */
+.tabs{display:flex;gap:8px;flex-wrap:wrap}.tab{padding:7px 18px;border-radius:10px;font-weight:700;font-size:14px;border:1px solid var(--line);background:#0b1430}
+.tab[id="tab-NIFTY"]{border-color:#ffb300}.tab[id="tab-BTC"]{border-color:#ff9100}.tab[id="tab-ETH"]{border-color:#9575ff}
+.tab b{font-size:11px;margin-left:6px}
+.tab.on{background:rgba(57,255,20,.14);box-shadow:0 0 12px rgba(57,255,20,.45),inset 0 0 0 1px var(--g);color:var(--g)}
+.bar{padding:10px 14px 0;display:flex;gap:6px;flex-wrap:wrap;align-items:center;max-width:1400px;margin:auto}
+/* ---- panels ---- */
+.panel{background:linear-gradient(160deg,#0d1731,#080f22);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.panel h2{margin:0 0 10px;font-size:12.5px;letter-spacing:.8px;text-transform:uppercase;color:#fff;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+.p-g{border:1.5px solid var(--g);box-shadow:0 0 14px rgba(57,255,20,.35)}.p-b{border:1.5px solid var(--b);box-shadow:0 0 14px rgba(79,195,247,.3)}
+.p-y{border:1.5px solid var(--y);box-shadow:0 0 14px rgba(255,213,79,.3)}.p-p{border:1.5px solid var(--p);box-shadow:0 0 14px rgba(179,136,255,.35)}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.g4 .panel{margin-bottom:0}.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.g2 .panel{margin-bottom:0}
+.g{color:var(--g)}.r{color:var(--r)}.y{color:var(--y)}
+.tp .big{font-size:44px;font-weight:800;letter-spacing:3px;line-height:1}
+.tp .box{padding:14px 20px;border-radius:14px;border:2px solid;text-align:center;margin-bottom:10px}
+.rows{line-height:2}
+.lv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.lv div{background:#121d3b;border-radius:8px;padding:8px 12px}.lv small{display:block;color:var(--mut);font-size:10.5px;font-weight:700}
+.lv b{font-size:17px}.lt{width:100%;font-size:12px;margin-bottom:4px}.lt td{text-align:left!important;padding:2px 8px;border-bottom:1px solid #1a2336}.lt td:first-child{color:var(--mut);width:70px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.card{background:linear-gradient(160deg,#0d1731,#080f22);border:1.5px solid var(--b);border-radius:12px;padding:10px 14px;box-shadow:0 0 10px rgba(79,195,247,.25)}
+.cards .card:nth-child(2){border-color:#ff4081;box-shadow:0 0 10px rgba(255,64,129,.3)}.cards .card:nth-child(4){border-color:var(--g);box-shadow:0 0 10px rgba(57,255,20,.3)}.cards .card:nth-child(5){border-color:var(--p);box-shadow:0 0 10px rgba(179,136,255,.3)}
+.card small{color:var(--mut);font-size:10.5px;font-weight:700;text-transform:uppercase}.card div{font-size:22px;font-weight:700}
+svg{width:100%;height:auto;display:block}.sc{overflow-x:auto}.mini{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.mini>div{background:#0b1430;border:1px solid var(--line);border-radius:10px;padding:8px 12px}.mini small{color:var(--mut);font-size:10.5px;font-weight:700;display:flex;justify-content:space-between}.mb{display:flex;align-items:center;gap:6px;margin:3px 0}.mb span{width:20px;font-weight:700;font-size:11px}.mb em{flex:1;display:block}.mb i{display:block;height:10px;border-radius:3px;min-width:2px}.mb b{font-size:12px;min-width:56px;text-align:right}.note{color:var(--mut);font-size:11px;margin-top:5px}
+.lg{font-size:11px;font-weight:400;text-transform:none}.lg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 3px 0 8px}
 .wrap{overflow-x:hidden;overflow-y:auto;max-height:420px}.hist{font-size:10px}.hist th,.hist td{padding:3px 3px;text-align:right}.hist td:first-child,.hist th:first-child{text-align:left}.dt{display:none}.dt.x{display:table-row}.dt td{text-align:left!important;color:var(--mut);background:#151d30;line-height:1.6}.hist td{line-height:1.3}.hist tr[onclick]{cursor:pointer}.hist .s{padding:0 5px;font-size:9.5px}table{border-collapse:collapse;width:100%;font-size:11.5px}
 th,td{padding:4px 7px;text-align:right;white-space:nowrap;border-bottom:1px solid #1a2336}
-th{position:sticky;top:0;background:#1b2438;color:var(--y)}td:nth-child(-n+4),th:nth-child(-n+4){text-align:center}
+th{position:sticky;top:0;background:#14204a;color:var(--y)}td:nth-child(-n+4),th:nth-child(-n+4){text-align:center}
 .s{font-weight:700;border-radius:10px;padding:1px 9px;color:#000}
-.tabs{display:flex;gap:6px}.tab{padding:6px 14px;border-radius:8px;font-weight:700}.tab.on{border-color:var(--g);color:var(--g)}.tab b{font-size:11px;margin-left:4px}
-.sec{display:none}.sec.on{display:block}.bar{padding:8px 14px 0;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.sec{display:none}.sec.on{display:block}
+.slogan{text-align:center;margin:10px 0 4px;padding:10px;border:1.5px solid var(--y);border-radius:12px;color:var(--y);font-weight:700;letter-spacing:1px;box-shadow:0 0 12px rgba(255,213,79,.3)}
 button:hover,select:hover{border-color:var(--b)}button:active{transform:scale(.96)}
 button:focus-visible,select:focus{outline:2px solid var(--y);outline-offset:1px}
-.tab.on{background:rgba(57,255,20,.16);box-shadow:inset 0 0 0 2px var(--g)}
 button.on{border-color:var(--g);color:var(--g);background:rgba(57,255,20,.14)}
 .card.sel,.mini>div.sel,.lv>div.sel{outline:2px solid var(--y);background:rgba(255,213,79,.12)}
 .hist tr.sel td{background:rgba(255,213,79,.2)!important;box-shadow:inset 0 1px 0 var(--y),inset 0 -1px 0 var(--y)}
-.hist tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--y),inset 0 1px 0 var(--y),inset 0 -1px 0 var(--y)}</style></head><body>
-<header><div><div id="clkD" class="m"></div><div id="clk">--</div></div><h1>Trade Dashboard</h1><div class="tabs" id="tabs"></div></header>
+.hist tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--y),inset 0 1px 0 var(--y),inset 0 -1px 0 var(--y)}
+@media(max-width:1000px){.g4{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}}
+@media(max-width:560px){.g4{grid-template-columns:1fr}.hr{width:100%;justify-content:space-between}}</style></head><body>
+<header><div class="brand"><div class="logo">&#128081;</div><div><h1>BADSHAH TRADE PRO</h1><small>ANALYZE &bull; PLAN &bull; TRADE &bull; WIN</small></div></div><div class="tabs" id="tabs"></div><div class="hr"><div><div id="clkD" class="m"></div><div id="clk">--</div></div></div></header>
 <div id="secs"></div>
 <template id="tpl"><section class="sec" id="sec-§"><div class="bar"><span class="chip" id="§-status">Loading...</span><span class="chip closed" id="§-mkt">--</span><span class="chip" id="§-tData">--</span><button onclick="DASH.§.load();DASH.§.fetchHist()">&#8635; Refresh</button> <button id="§-alb" onclick="DASH.§.togAl()">Alert</button></div><div id="§-warn" class="warn"></div><main>
-<div class="panel tp" id="§-tp"><h2><span>TRADE PANEL &mdash; yahi ek final answer</span><span class="m" id="§-tpT"></span></h2>
-<div class="lv" id="§-dayB" style="margin:0 0 10px"></div><div class="top"><div class="box" id="§-tpBox"><div class="big" id="§-tpSig">--</div><div class="m" id="§-tpSc"></div></div><div class="rows" id="§-tpRows"></div><div class="side"><table id="§-lvl" class="lt"></table><div id="§-wr" class="note"></div></div></div>
-<div class="lv"><div><small>RESISTANCE (ATM&plusmn;8 me max CE OI)</small><b class="r" id="§-lvR">--</b> <span class="m" id="§-lvRd"></span></div>
-<div><small>SUPPORT (ATM&plusmn;8 me max PE OI)</small><b class="g" id="§-lvS">--</b> <span class="m" id="§-lvSd"></span></div></div>
-<div class="note" id="§-tpN"></div></div>
 
-<div class="cards"><div class="card"><small>Spot</small><div id="§-cSpot">--</div></div><div class="card"><small>ATM</small><div class="y" id="§-cAtm">--</div></div>
+<div class="g4">
+<div class="panel tp p-g" id="§-tp"><h2><span>&#127919; Final Trade Decision</span><span class="m" id="§-tpT"></span></h2>
+<div class="box" id="§-tpBox"><div class="big" id="§-tpSig">--</div><div class="m" id="§-tpSc"></div></div>
+<table id="§-lvl" class="lt"></table><div id="§-wr" class="note"></div></div>
+
+<div class="panel p-b"><h2><span>&#128246; Signal Breakdown</span></h2><div class="rows" id="§-tpRows"></div></div>
+
+<div class="panel p-y"><h2><span>&#9878; Day Bias</span></h2><div class="lv" id="§-dayB" style="margin:0"></div></div>
+
+<div class="panel p-p"><h2><span>&#128081; Resistance / Support</span></h2>
+<div class="lv" style="grid-template-columns:1fr"><div><small>RESISTANCE (ATM&plusmn;8 me max CE OI)</small><b class="r" id="§-lvR">--</b> <span class="m" id="§-lvRd"></span></div>
+<div><small>SUPPORT (ATM&plusmn;8 me max PE OI)</small><b class="g" id="§-lvS">--</b> <span class="m" id="§-lvSd"></span></div></div></div>
+</div>
+<div class="note" id="§-tpN" style="margin:8px 2px"></div>
+
+<div class="cards"><div class="card"><small>&#128200; Spot</small><div id="§-cSpot">--</div></div><div class="card"><small>&#127919; ATM</small><div class="y" id="§-cAtm">--</div></div>
 <div class="card"><small>PCR (ATM&plusmn;8 OI)</small><div id="§-cP1">--</div></div><div class="card"><small>Chg PCR (ATM&plusmn;8)</small><div id="§-cP2">--</div></div>
 <div class="card"><small>Total PCR</small><div id="§-cP3">--</div></div></div>
+
+<div class="g2" style="margin-bottom:12px">
+<div class="panel p-b"><h2><span>CE vs PE Open Interest &mdash; ATM &plusmn;8 strikes</span></h2><div class="sc" id="§-b1"></div></div>
+<div class="panel p-g"><h2><span>Spot Trend &mdash; dot = us time ka signal (hara LONG, laal SHORT, grey WAIT)</span><span class="m" id="§-spInfo"></span></h2><div class="sc" id="§-spC"></div></div>
+</div>
+<div class="g2" style="margin-bottom:12px">
+<div class="panel p-y"><h2><span>OI &amp; Change in OI &mdash; ATM &plusmn;8 strikes</span></h2><div class="sc" id="§-b2"></div></div>
+<div class="panel p-p"><h2><span>CE vs PE Total OI &mdash; Day Trend</span><span class="lg"><i style="background:#39ff14"></i>CE<i style="background:#ff1744"></i>PE</span></h2><div class="sc" id="§-oiC"></div></div>
+</div>
 <div class="mini"><div id="§-m1"></div><div id="§-m2"></div></div>
 
-<div class="panel"><h2>Spot &mdash; dot = us time ka signal (hara LONG, laal SHORT, grey WAIT)<span class="m" id="§-spInfo"></span></h2><div class="sc" id="§-spC"></div></div>
-<div class="panel"><h2>OI &mdash; ATM &plusmn;8 strikes</h2><div class="sc" id="§-b1"></div></div>
-<div class="panel"><h2>Change in OI &mdash; ATM &plusmn;8 strikes</h2><div class="sc" id="§-b2"></div></div>
-<div class="panel"><h2>CE vs PE Total OI &mdash; Day Trend (hara CE, laal PE)</h2><div class="sc" id="§-oiC"></div></div>
-<div class="panel"><h2><span>History + Signal</span><span>Date: <select id="§-dsel" onchange="DASH.§.setDate(this.value)"></select> <button onclick="DASH.§.dl()">Download CSV</button></span></h2>
+<div class="panel p-b"><h2><span>&#127942; Trade History / Signals</span><span>Date: <select id="§-dsel" onchange="DASH.§.setDate(this.value)"></select> <button onclick="DASH.§.dl()">Download CSV</button></span></h2>
 <div class="wrap"><table id="§-hist" class="hist"></table></div><div class="note" id="§-hnote"></div></div>
+<div class="slogan">Trade Smart &mdash; Trade with Badshah</div>
 </main></section></template>
 <script>
 const CFGS=[
