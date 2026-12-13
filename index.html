@@ -92,7 +92,7 @@ const lh=H[H.length-1],sm=String(j.title||"").match(/Spot (\d+)/);
 return{rows:[["a","b","c","d","e","","f","g","h","i","j"]].concat(j.rows.map(r=>[r[0],r[1],r[2],0,r[3],r[5],r[7],0,r[8],r[9],r[10]])),spot:lh?lh.spot:sm?+sm[1]:null,changedAt:lh?lh.ts:null,expiry:j.expiry,updated:j.updated}}
 const tabSig=l=>{const e=document.getElementById("tab-"+K+"-s");if(e){e.textContent=l;e.style.color=SC[l][0]}};
 let D=null,HIST=[],selDate=null,lastChanged=null,alertOn=false,lastAl="",AC=null,WL=null,
-NTFY=""; // optional: ntfy app ka topic naam daalo (phone pe ntfy app se bhi push aayega, par page khula hona chahiye)
+NTFY="badsha-pcr-x8n4v2k9q7m5"; // optional: ntfy app ka topic naam daalo (phone pe ntfy app se bhi push aayega, par page khula hona chahiye)
 try{alertOn=localStorage.getItem("alOn"+K)==="1";lastAl=localStorage.getItem("lastAl"+K)||""}catch(e){}
 function bl(){const nb="Notification"in window&&Notification.permission==="denied"?" (notif blocked)":"";$("alb").classList.toggle("on",alertOn);$("alb").textContent=(alertOn?"\uD83D\uDD14 Alert ON":"\uD83D\uDD15 Alert OFF")+nb}
 function togAl(){alertOn=!alertOn;try{localStorage.setItem("alOn"+K,alertOn?"1":"0")}catch(e){}
@@ -155,7 +155,8 @@ $("lvl").innerHTML=`<tr><td>Entry</td><td><b>${(en-CFG.px(en)/2).toFixed(CFG.dp)
 else $("lvl").innerHTML='<tr><td colspan="2" class="m">Signal confirm hone pe Entry / SL / Target aayenge</td></tr>';
 const q=sigs(HIST).trades.filter(x=>x.p!=null),wn=q.filter(x=>x.p>0).length,sm=q.reduce((x,y)=>x+y.p,0);
 $("wr").innerHTML=q.length?`<b>Win-rate:</b> ${wn}/${q.length} (${(wn/q.length*100).toFixed(0)}%) | total <b class="${sm>=0?"g":"r"}">${sgn(sm)}</b> pts | ${new Set(HIST.map(r=>r.d)).size} din${q.length<10?' <span class="y">(sample kam)</span>':""}`:"Win-rate: abhi koi trade nahi mila";
-const key=day+s.tm+s.lab;if(s.lab!=="WAIT"&&alertOn&&key!==lastAl&&s.ix>=a.length-2&&$("mkt").textContent==="Market OPEN"){lastAl=key;try{localStorage.setItem("lastAl"+K,key)}catch(e){}beep();const nb=s.lab+" confirm "+s.tm+" | Spot "+sp.toFixed(0)+(sl!=null?" | SL "+sl+" | Target "+tg:"");notify(K+" "+s.lab,nb);
+const key=day+s.tm+s.lab;const al=(s.lab==="LONG"&&bi>0)||(s.lab==="SHORT"&&bi<0); // sirf day bias ke saath mel khane wala signal
+if(al&&alertOn&&key!==lastAl&&s.ix>=a.length-2&&$("mkt").textContent==="Market OPEN"){lastAl=key;try{localStorage.setItem("lastAl"+K,key)}catch(e){}beep();const nb=s.lab+" confirm "+s.tm+" | Spot "+sp.toFixed(0)+(sl!=null?" | SL "+sl+" | Target "+tg:"");notify(K+" "+s.lab,nb);
 if(NTFY)fetch("https://ntfy.sh/"+encodeURIComponent(NTFY),{method:"POST",body:nb,headers:{Title:K+" "+s.lab}}).catch(()=>{})}
 let w="";if(s.lab==="LONG"&&res&&res.k-sp<CFG.px(sp)*2.5)w="\u26A0 Resistance "+res.k+" bohot paas hai, wahan rejection ho sakta hai.";
 if(s.lab==="SHORT"&&sup&&sp-sup.k<CFG.px(sp)*2.5)w="\u26A0 Support "+sup.k+" bohot paas hai, wahan bounce ho sakta hai.";
