@@ -3,6 +3,7 @@
 <title>Badshah Trade Pro: NIFTY + BTC + ETH</title>
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#050a18">
 <link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes">
+<script src="https://s3.tradingview.com/tv.js"></script>
 <style>
 :root{--bg:#050a18;--card:#0b1226;--line:#1e2c52;--tx:#e6ebf5;--mut:#9fc4ff;--g:#39ff14;--r:#ff1744;--y:#ffd54f;--b:#4fc3f7;--p:#b388ff}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#10204a 0,#050a18 60%) fixed;color:var(--tx);font:13px Segoe UI,Arial,sans-serif;min-height:100vh}
@@ -54,8 +55,14 @@ button.on{border-color:var(--g);color:var(--g);background:rgba(57,255,20,.14)}
 .card.sel,.mini>div.sel,.lv>div.sel{outline:2px solid var(--y);background:rgba(255,213,79,.12)}
 .hist tr.sel td{background:rgba(255,213,79,.2)!important;box-shadow:inset 0 1px 0 var(--y),inset 0 -1px 0 var(--y)}
 .hist tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--y),inset 0 1px 0 var(--y),inset 0 -1px 0 var(--y)}
+/* ---- live chart panel (TradingView) ---- */
+.tvp{padding:8px 10px 10px;margin-bottom:12px}.tvp h2{margin-bottom:8px}
+.tvc{display:flex;gap:6px;flex-wrap:wrap;align-items:center;text-transform:none;letter-spacing:0}
+.tfb{display:flex;gap:3px;flex-wrap:wrap}
+.tfb button,.tvc>button{padding:2px 9px;font-size:11px;font-weight:600}
+.tv{height:430px;border-radius:8px;overflow:hidden;background:#0b1226}.tv.big{height:720px}
 @media(max-width:1000px){.g4{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}}
-@media(max-width:560px){.g4{grid-template-columns:1fr}.hr{width:100%;justify-content:space-between}}</style></head><body>
+@media(max-width:560px){.g4{grid-template-columns:1fr}.hr{width:100%;justify-content:space-between}.tv{height:340px}.tv.big{height:560px}}</style></head><body>
 <header><div class="brand"><div class="logo">&#128081;</div><div><h1>BADSHAH TRADE PRO</h1><small>ANALYZE &bull; PLAN &bull; TRADE &bull; WIN</small></div></div><div class="tabs" id="tabs"></div><div class="hr"><div><div id="clkD" class="m"></div><div id="clk">--</div></div></div></header>
 <div id="secs"></div>
 <template id="tpl"><section class="sec" id="sec-§"><div class="bar"><span class="chip" id="§-status">Loading...</span><span class="chip closed" id="§-mkt">--</span><span class="chip" id="§-tData">--</span><button onclick="DASH.§.load();DASH.§.fetchHist()">&#8635; Refresh</button> <button id="§-alb" onclick="DASH.§.togAl()">Alert</button></div><div id="§-warn" class="warn"></div><main>
@@ -79,6 +86,10 @@ button.on{border-color:var(--g);color:var(--g);background:rgba(57,255,20,.14)}
 <div class="card"><small>PCR (ATM&plusmn;8 OI)</small><div id="§-cP1">--</div></div><div class="card"><small>Chg PCR (ATM&plusmn;8)</small><div id="§-cP2">--</div></div>
 <div class="card"><small>Total PCR</small><div id="§-cP3">--</div></div></div>
 
+<div class="panel tvp p-g"><h2><span>&#128200; Live Chart <span class="m" id="§-tvSym" style="text-transform:none"></span></span>
+<span class="tvc"><span class="tfb" id="§-tfb"></span><button id="§-tvz" onclick="DASH.§.tvSize()">&#9974; Bada</button><button id="§-tvt" onclick="DASH.§.tvTog()">&#9662; Hide</button></span></h2>
+<div id="§-tvw"><div id="§-tv" class="tv"></div></div></div>
+
 <div class="g2" style="margin-bottom:12px">
 <div class="panel p-b"><h2><span>CE vs PE Open Interest &mdash; ATM &plusmn;8 strikes</span></h2><div class="sc" id="§-b1"></div></div>
 <div class="panel p-g"><h2><span>Spot Trend &mdash; dot = us time ka signal (hara LONG, laal SHORT, grey WAIT)</span><span class="m" id="§-spInfo"></span></h2><div class="sc" id="§-spC"></div></div>
@@ -95,9 +106,9 @@ button.on{border-color:var(--g);color:var(--g);background:rgba(57,255,20,.14)}
 </main></section></template>
 <script>
 const CFGS=[
-{k:"NIFTY",url:"https://script.google.com/macros/s/AKfycbxLwtapw_RD4T4KQfdLRI3mL2Qq7vopscHbttW3r7vxM7yGwVZoCC0pi4zIS4daNG74zw/exec",h24:false,px:()=>10,dp:0},
-{k:"BTC",url:"https://script.google.com/macros/s/AKfycbzbVNjZeyS4vRn4DHA_mXWElNxGFsKQEg6sBxua6K-iH7tSkpA2TSTmJlGcvxc9tt4z/exec",asset:"BTC",exp:0,h24:true,px:s=>s*0.0004,dp:0},
-{k:"ETH",url:"https://script.google.com/macros/s/AKfycbzbVNjZeyS4vRn4DHA_mXWElNxGFsKQEg6sBxua6K-iH7tSkpA2TSTmJlGcvxc9tt4z/exec",asset:"ETH",exp:0,h24:true,px:s=>s*0.0004,dp:1}];
+{k:"NIFTY",tv:"NSE:NIFTY",url:"https://script.google.com/macros/s/AKfycbxLwtapw_RD4T4KQfdLRI3mL2Qq7vopscHbttW3r7vxM7yGwVZoCC0pi4zIS4daNG74zw/exec",h24:false,px:()=>10,dp:0},
+{k:"BTC",tv:"BINANCE:BTCUSDT",url:"https://script.google.com/macros/s/AKfycbzbVNjZeyS4vRn4DHA_mXWElNxGFsKQEg6sBxua6K-iH7tSkpA2TSTmJlGcvxc9tt4z/exec",asset:"BTC",exp:0,h24:true,px:s=>s*0.0004,dp:0},
+{k:"ETH",tv:"BINANCE:ETHUSDT",url:"https://script.google.com/macros/s/AKfycbzbVNjZeyS4vRn4DHA_mXWElNxGFsKQEg6sBxua6K-iH7tSkpA2TSTmJlGcvxc9tt4z/exec",asset:"ETH",exp:0,h24:true,px:s=>s*0.0004,dp:1}];
 const DASH={};
 function makeDash(K,CFG){
 
@@ -195,6 +206,24 @@ if(s.lab==="SHORT"&&sup&&sp-sup.k<CFG.px(sp)*2.5)w="\u26A0 Support "+sup.k+" boh
 $("tpN").innerHTML=(s.raw!==s.L0?"<b class='y'>Raw "+s.raw+" tha, par day bias ulta hai = sirf bounce, block kiya.</b> ":"")+(s.lab==="WAIT"?"Teeno signal ek taraf nahi = no trade zone. Wait karo.":"Entry: apne chart pe 5-min candle close ke baad. SL: "+(s.lab==="LONG"?"support":"resistance")+" ke us paar.")+(w?"<br><b class='y'>"+w+"</b>":"")+"<br>Ye filter hai, guarantee nahi. Pehle paper/chhoti qty pe test karo.";
 $("tpT").textContent="Bar: "+a[a.length-1].t.slice(0,5)}
 
+// ---- live chart (TradingView) + timeframe selector ----
+const TF=[["1","1m"],["3","3m"],["5","5m"],["15","15m"],["30","30m"],["60","1H"],["240","4H"],["D","1D"]];
+let tfv="5",tvOn=true,tvBig=false,tvBuilt=false;
+try{tfv=localStorage.getItem("tf_"+K)||"5";tvOn=localStorage.getItem("tvOn_"+K)!=="0";tvBig=localStorage.getItem("tvBig_"+K)==="1"}catch(e){}
+if(!TF.some(x=>x[0]===tfv))tfv="5";
+const sv=(k,v)=>{try{localStorage.setItem(k+"_"+K,v)}catch(e){}};
+function tvBtns(){$("tfb").innerHTML=TF.map(([v,l])=>`<button class="${v===tfv?"on":""}" onclick="DASH.${K}.tf('${v}')">${l}</button>`).join("");
+$("tvz").textContent=tvBig?"\u26F6 Chhota":"\u26F6 Bada";$("tvt").textContent=tvOn?"\u25BE Hide":"\u25B8 Show";$("tvSym").textContent=CFG.tv+" | "+(TF.find(x=>x[0]===tfv)||[0,""])[1]}
+function tvDraw(){const el=$("tv");if(!el)return;el.classList.toggle("big",tvBig);el.innerHTML="";
+if(typeof TradingView==="undefined"){el.innerHTML='<div class="note" style="padding:14px">TradingView script load nahi hui. Internet check karo aur page refresh karo.</div>';return}
+try{new TradingView.widget({container_id:K+"-tv",symbol:CFG.tv,interval:tfv,timezone:"Asia/Kolkata",theme:"dark",style:"1",locale:"en",autosize:true,
+hide_side_toolbar:false,allow_symbol_change:false,backgroundColor:"#0b1226",toolbar_bg:"#0b1226",enable_publishing:false,withdateranges:true,save_image:false});tvBuilt=true}catch(e){el.innerHTML='<div class="note" style="padding:14px">Chart error: '+e.message+'</div>'}}
+function tf(v){tfv=v;sv("tf",v);tvBtns();if(tvOn)tvDraw()}
+function tvTog(){tvOn=!tvOn;sv("tvOn",tvOn?"1":"0");$("tvw").style.display=tvOn?"":"none";tvBtns();if(tvOn&&!tvBuilt)tvDraw()}
+function tvSize(){tvBig=!tvBig;sv("tvBig",tvBig?"1":"0");tvBtns();if(tvOn)tvDraw()}
+// section visible hone par hi chart banta hai (3 chart ek saath load na ho)
+function chartInit(){tvBtns();$("tvw").style.display=tvOn?"":"none";if(tvOn&&!tvBuilt)tvDraw()}
+
 // ---- charts ----
 function lc(el,labs,ss,dots){const v=ss.flatMap(s=>s.v).filter(ok);if(v.length<2){el.innerHTML='<div class="note">Data kam hai.</div>';return}
 const W=900,H=230,L=58,R=16,T=14,B=26,n=labs.length;let mn=Math.min(...v),mx=Math.max(...v);const pd=(mx-mn)*.12||1;mn-=pd;mx+=pd;
@@ -268,11 +297,12 @@ if(open&&age!==null&&age>STALE_MIN){w.style.display="block";w.textContent="\u26A
 $("status").textContent="Checked "+nowIST().t+" | auto-refresh 30s"+(j.expiry?" | Exp "+j.expiry:"")+(FB?" | \u26A0 server fail, purana data":"");render()}catch(e){$("status").textContent="Error: "+e.message+" | 8s me retry";clearTimeout(RT);RT=setTimeout(load,8000)}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){load();fetchHist();if(alertOn&&navigator.wakeLock)navigator.wakeLock.request("screen").then(l=>WL=l).catch(()=>{})}});
 bl();setTimeout(()=>{load();fetchHist();setInterval(load,REFRESH_MS)},CFG.asset==="ETH"?4000:0);
-return{load,fetchHist,togAl,dl,tr,selK,setDate:v=>{selDate=v;renderHist()}}
+return{load,fetchHist,togAl,dl,tr,selK,tf,tvTog,tvSize,chartInit,setDate:v=>{selDate=v;renderHist()}}
 
 
 }
-function show(k){CFGS.forEach(c=>{document.getElementById("sec-"+c.k).classList.toggle("on",c.k===k);document.getElementById("tab-"+c.k).classList.toggle("on",c.k===k)});try{localStorage.setItem("tab",k)}catch(e){}}
+function show(k){CFGS.forEach(c=>{document.getElementById("sec-"+c.k).classList.toggle("on",c.k===k);document.getElementById("tab-"+c.k).classList.toggle("on",c.k===k)});try{localStorage.setItem("tab",k)}catch(e){}
+if(DASH[k]&&DASH[k].chartInit)DASH[k].chartInit()}
 setInterval(()=>{const d=new Date(),z={timeZone:"Asia/Kolkata"};document.getElementById("clkD").textContent=d.toLocaleDateString("en-GB",{...z,weekday:"long",day:"2-digit",month:"short",year:"numeric"});document.getElementById("clk").textContent=d.toLocaleTimeString("en-GB",z)},1000);
 const TPL=document.getElementById("tpl").innerHTML;
 CFGS.forEach(c=>{document.getElementById("secs").insertAdjacentHTML("beforeend",TPL.replace(/§/g,c.k));document.getElementById("tabs").insertAdjacentHTML("beforeend",`<button class="tab" id="tab-${c.k}" onclick="show('${c.k}')">${c.k}<b id="tab-${c.k}-s"></b></button>`);DASH[c.k]=makeDash(c.k,c)});
