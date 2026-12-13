@@ -405,6 +405,10 @@ if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch((
 
   const css = `
   .alt{display:none}
+  .a-hist .bw>summary{display:none}
+  .a-hist:not(.trades)>.wrap,.a-hist.trades>.bw{display:none}
+  .tot{height:150px}.tot svg{width:100%;height:100%}
+  .fit .tot{flex:1;min-height:0;height:auto}
   html.fit{overflow:hidden;background:#01040c}
   html.fit body{position:fixed;left:0;top:0;overflow:hidden;transform-origin:0 0;min-height:0;display:flex;flex-direction:column;background:radial-gradient(ellipse at top,#0c1f4d 0,#040c21 45%,#01040c 100%)}
   .fit .alt{display:inline-block}
@@ -421,7 +425,7 @@ if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch((
 
   .fit main{flex:1;min-height:0;max-width:none;width:100%;margin:0;padding:5px 8px 6px;display:grid;gap:6px;
     grid-template-columns:minmax(0,1.48fr) minmax(0,1fr) minmax(0,.6fr);
-    grid-template-rows:minmax(0,1.38fr) minmax(0,.6fr) minmax(0,1.3fr) minmax(0,1.3fr) minmax(0,1.05fr)}
+    grid-template-rows:minmax(0,1.32fr) minmax(0,.6fr) minmax(0,1.12fr) minmax(0,1.12fr) minmax(0,1.75fr)}
   .fit .g3,.fit .side{display:contents}
   .fit .mini{display:none}
   .fit .panel{margin:0;padding:6px 10px;min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column;background:linear-gradient(160deg,#0a1634,#02081a)}
@@ -436,7 +440,7 @@ if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch((
   .fit .lr{padding:3px 0}
   .fit .gauge{max-width:140px}
   .fit .gl{font-size:14px}
-  .fit .rr{line-height:1.3}.fit .rr b{font-size:21px}
+  .fit .rr{line-height:1.2}.fit .rr b{font-size:18px}.fit .g4 .rs+.note{font-size:10px;margin-top:1px}
   .fit .deco{width:80px}
   .fit .p-y{border:2px solid var(--gd);box-shadow:0 0 16px rgba(255,191,31,.6),inset 0 0 18px rgba(255,191,31,.12)}
   .fit .g4 .panel,.fit .a-ins,.fit .a-sum{overflow-y:auto}
@@ -452,7 +456,8 @@ if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch((
   .fit .a-sum{grid-area:3/3/4/4}
   .fit .a-ins{grid-area:4/3/5/4}
   .fit .slogan{grid-area:5/3/6/4;margin:0;border:2px solid var(--gd);font-size:17px}
-  .fit .a-hist{grid-area:5/1/6/3}
+  .fit .a-hist{grid-area:5/1/6/2}
+  .fit .a-tot{grid-area:5/2/6/3}
   .fit .a-sig,.fit .a-oi,.fit .sec.sg .a-tv,.fit .sec.tr .a-b2{display:none}
   .fit .sec.sg .a-sig,.fit .sec.tr .a-oi{display:flex}
 
@@ -472,10 +477,13 @@ if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch((
   .fit .panel [id$="-m1"] small,.fit .panel [id$="-m2"] small{flex:1;margin:0}
   .fit .panel .mb{margin:0;gap:4px}.fit .panel .mb em{display:none}.fit .panel .mb span{width:auto}.fit .panel .mb b{min-width:0}
   .fit .wrap{flex:1;min-height:0;max-height:none}
-  .fit .bw{margin:2px 0 0;flex:none}
-  .fit .bw .wrap{height:450px}
+  .fit .bw{margin:0;flex:1;min-height:0;position:relative}
+  .fit .bw .wrap{position:absolute;inset:0;height:auto}
+  .fit .bw .note{display:none}
   .fit .a-hist.open{grid-area:3/1/6/3;z-index:5;background:#050e26}
-  .fit .a-hist.open>.wrap{display:none}
+  .fit .a-hist .hist th,.fit .a-hist .hist td{padding:2px 3px;font-size:10px;white-space:nowrap}
+  .fit .a-hist h2{flex-wrap:nowrap;align-items:center;gap:6px;white-space:nowrap;font-size:11.5px;letter-spacing:0}
+  .fit .a-hist h2 button,.fit .a-hist h2 select{padding:1px 6px;font-size:11px}
   .fit .tl th,.fit .tl td{padding:3px 5px}
   .fit .sr{padding:2px}.fit .ib{padding:2px 0}`;
 
@@ -491,8 +499,6 @@ if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch((
     sec.querySelector(".sumbox").closest(".panel").classList.add("a-sum");
 
     // jo cheezein image me alag box nahi hain unko sahi panel ke andar rakha
-    b1.appendChild($("m1"));
-    b2.appendChild($("m2"));
     $("ins").after($("tpN"));
     hist.querySelector("h2").after($("wr"));
 
@@ -509,7 +515,48 @@ if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch((
     btn(b2, "Day Trend", "tr");
     btn(tag("oiC", "a-oi"), "Chg OI", "tr");
 
-    hist.querySelector(".bw").addEventListener("toggle", e => hist.classList.toggle("open", e.target.open));
+    // History: chune hue din ka har bar ka signal. Button se sirf trades wali table.
+    hist.querySelector(".bw").open = true;
+    const hbtn = (label, cls, other) => {
+      const b = document.createElement("button");
+      b.textContent = label;
+      b.onclick = () => { b.textContent = hist.classList.toggle(cls) ? other : label; };
+      hist.querySelector("h2").appendChild(b);
+    };
+    hbtn("Sirf trades", "trades", "Pura din");
+    hbtn("Bada", "open", "Chhota");
+    // ek row = ek line, taaki zyada bars dikhen
+    const table = $("hist");
+    new MutationObserver(() => table.querySelectorAll("br").forEach(br => br.replaceWith(" \u00a0")))
+      .observe(table, { childList: true });
+
+    // Total OI aur Change in OI (ATM\u00b18) ka chhota bar chart
+    const tot = document.createElement("div");
+    tot.className = "panel p-b a-tot";
+    tot.innerHTML = '<h2><span>Total OI &amp; Change OI (ATM\u00b18)</span><span class="lg"><i style="background:#3d8bff"></i>CE<i style="background:#ff4d94"></i>PE</span></h2><div class="tot"></div>';
+    hist.before(tot);
+    const box = tot.querySelector(".tot"), m1 = $("m1"), m2 = $("m2");
+    const num = t => parseFloat(t) * (t.endsWith("L") ? 1e5 : t.endsWith("k") ? 1e3 : 1);
+    const draw = () => {
+      let h = "";
+      [[m1, "Total OI"], [m2, "Change OI"]].forEach(([el, name], g) => {
+        const t = [...el.querySelectorAll(".mb b")].map(x => x.textContent);
+        if (t.length < 2) return;
+        const v = t.map(num), hi = Math.max(0, ...v), lo = Math.min(0, ...v), rg = hi - lo || 1;
+        const y = q => 20 + (hi - q) / rg * 86, x0 = g * 160;
+        v.forEach((q, j) => {
+          const x = x0 + 30 + j * 52, top = Math.min(y(q), y(0));
+          h += `<rect x="${x}" y="${top}" width="44" height="${Math.max(1, Math.abs(y(q) - y(0)))}" rx="2" fill="${j ? "#ff4d94" : "#3d8bff"}"/>` +
+            `<text x="${x + 22}" y="${q < 0 ? y(q) + 13 : top - 4}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">${t[j]}</text>`;
+        });
+        const pcr = el.querySelector("small b");
+        h += `<line x1="${x0 + 20}" x2="${x0 + 140}" y1="${y(0)}" y2="${y(0)}" stroke="#3a4766"/>` +
+          `<text x="${x0 + 80}" y="135" text-anchor="middle" font-size="12" fill="#ffd766">${name} | ${pcr ? pcr.textContent : ""}</text>`;
+      });
+      box.innerHTML = h ? `<svg viewBox="0 0 320 140">${h}</svg>` : "";
+    };
+    [m1, m2].forEach(el => new MutationObserver(draw).observe(el, { childList: true }));
+    draw();
   });
 
   function rename() {
