@@ -32,7 +32,14 @@ th,td{padding:4px 7px;text-align:right;white-space:nowrap;border-bottom:1px soli
 th{position:sticky;top:0;background:#1b2438;color:var(--y)}td:nth-child(-n+4),th:nth-child(-n+4){text-align:center}
 .s{font-weight:700;border-radius:10px;padding:1px 9px;color:#000}
 .tabs{display:flex;gap:6px}.tab{padding:6px 14px;border-radius:8px;font-weight:700}.tab.on{border-color:var(--g);color:var(--g)}.tab b{font-size:11px;margin-left:4px}
-.sec{display:none}.sec.on{display:block}.bar{padding:8px 14px 0;display:flex;gap:6px;flex-wrap:wrap;align-items:center}</style></head><body>
+.sec{display:none}.sec.on{display:block}.bar{padding:8px 14px 0;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+button:hover,select:hover{border-color:var(--b)}button:active{transform:scale(.96)}
+button:focus-visible,select:focus{outline:2px solid var(--y);outline-offset:1px}
+.tab.on{background:rgba(57,255,20,.16);box-shadow:inset 0 0 0 2px var(--g)}
+button.on{border-color:var(--g);color:var(--g);background:rgba(57,255,20,.14)}
+.card.sel,.mini>div.sel,.lv>div.sel{outline:2px solid var(--y);background:rgba(255,213,79,.12)}
+.hist tr.sel td{background:rgba(255,213,79,.2)!important;box-shadow:inset 0 1px 0 var(--y),inset 0 -1px 0 var(--y)}
+.hist tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--y),inset 0 1px 0 var(--y),inset 0 -1px 0 var(--y)}</style></head><body>
 <header><div><div id="clkD" class="m"></div><div id="clk">--</div></div><h1>Trade Dashboard</h1><div class="tabs" id="tabs"></div></header>
 <div id="secs"></div>
 <template id="tpl"><section class="sec" id="sec-§"><div class="bar"><span class="chip" id="§-status">Loading...</span><span class="chip closed" id="§-mkt">--</span><span class="chip" id="§-tData">--</span><button onclick="DASH.§.load();DASH.§.fetchHist()">&#8635; Refresh</button> <button id="§-alb" onclick="DASH.§.togAl()">Alert</button></div><div id="§-warn" class="warn"></div><main>
@@ -69,10 +76,15 @@ PCR_MOVE=0.02, // OI bias itna badle tabhi trend maano (scale -1..+1)
 FLOW_MIN=0.25, // CE/PE OI flow ka minimum jhukaav
 PX_MOVE=10,    // price 15 min me itne points chale tabhi confirm
 BEAR=-0.25,BULL=0.25; // OI bias <=-0.25 (call side 62%+) = bearish trend day | >=+0.25 (put side 62%+) = bullish trend day
-let DC=null,DG=null;
+let DC=null,DG=null,LG=null,FB=false,RT=null,SELK=null;const SELR=new Set();
+try{LG=JSON.parse(localStorage.getItem("lg_"+K)||"null")}catch(e){}
+// fetch: 20s timeout + 3 try + cache-bust (BTC/ETH data har 5 min me pakka aaye)
+async function fj(u){let er;for(let a=0;a<3;a++){const c=new AbortController(),to=setTimeout(()=>c.abort(),20000);
+try{const r=await fetch(u+(u.includes("?")?"&":"?")+"_="+Date.now(),{signal:c.signal,cache:"no-store"});clearTimeout(to);if(!r.ok)throw new Error("HTTP "+r.status);const j=await r.json();if(!j||j.error)throw new Error((j&&j.error)||"empty");return j}
+catch(e){clearTimeout(to);er=e;if(a<2)await new Promise(z=>setTimeout(z,1500*(a+1)))}}throw er}
 async function getJ(h){
-if(!CFG.asset){return await(await fetch(CFG.url+(h?"?hist=1":""))).json()}
-if(!DC||Date.now()-DC.t>8000)DC={t:Date.now(),p:fetch(CFG.url+"?asset="+CFG.asset+"&exp="+(CFG.exp||0)).then(r=>r.json())};
+if(!CFG.asset){return await fj(CFG.url+(h?"?hist=1":""))}
+if(!DC||Date.now()-DC.t>8000)DC={t:Date.now(),p:fj(CFG.url+"?asset="+CFG.asset+"&exp="+(CFG.exp||0)).then(j=>{LG=j;FB=false;try{localStorage.setItem("lg_"+K,JSON.stringify(j))}catch(e){}return j}).catch(e=>{DC=null;if(LG){FB=true;return LG}throw e})};
 const j=await DC.p,H=j.hist||[],hs=H.filter(r=>r.ceOC!=null&&r.peOC!=null&&r.spot>0).map(r=>({d:istD(r.ts),t:istT(r.ts),spot:r.spot,atm:r.atm,ceOI:r.ceOI,peOI:r.peOI,ceOC:r.ceOC,peOC:r.peOC,pcr:r.pcr,cpcr:r.ceOC>0?r.peOC/r.ceOC:null}));
 DG={tot:H.length,use:hs.length};if(h)return{hist:hs};
 if(!j.rows||!j.rows.length)return j;
@@ -82,7 +94,7 @@ const tabSig=l=>{const e=document.getElementById("tab-"+K+"-s");if(e){e.textCont
 let D=null,HIST=[],selDate=null,lastChanged=null,alertOn=false,lastAl="",AC=null,WL=null,
 NTFY=""; // optional: ntfy app ka topic naam daalo (phone pe ntfy app se bhi push aayega, par page khula hona chahiye)
 try{alertOn=localStorage.getItem("alOn"+K)==="1";lastAl=localStorage.getItem("lastAl"+K)||""}catch(e){}
-function bl(){const nb="Notification"in window&&Notification.permission==="denied"?" (notif blocked)":"";$("alb").textContent=(alertOn?"\uD83D\uDD14 Alert ON":"\uD83D\uDD15 Alert OFF")+nb}
+function bl(){const nb="Notification"in window&&Notification.permission==="denied"?" (notif blocked)":"";$("alb").classList.toggle("on",alertOn);$("alb").textContent=(alertOn?"\uD83D\uDD14 Alert ON":"\uD83D\uDD15 Alert OFF")+nb}
 function togAl(){alertOn=!alertOn;try{localStorage.setItem("alOn"+K,alertOn?"1":"0")}catch(e){}
 if(alertOn){beep();try{if("Notification"in window&&Notification.permission==="default")Notification.requestPermission().then(bl);if(navigator.wakeLock)navigator.wakeLock.request("screen").then(l=>WL=l).catch(()=>{})}catch(e){}}else{try{WL&&WL.release()}catch(e){}}bl()}
 function notify(t,b){try{if(!("Notification"in window)||Notification.permission!=="granted")return;
@@ -137,7 +149,7 @@ const row=(v,txt)=>`<div><b class="${v>0?"g":v<0?"r":"y"}">${v>0?"&#9650;":v<0?"
 $("tpRows").innerHTML=row(s.t,`<b>OI bias</b> ${(s.p*100).toFixed(0)}% &rarr; ${(s.c*100).toFixed(0)}% (15 min, +ve = put side) ${s.t>0?"rising = bullish":s.t<0?"falling = bearish":"flat = koi direction nahi"}`)+
 row(s.fl,`<b>OI flow</b> CE ${sgn(s.dc)} | PE ${sgn(s.dp)} ${s.fl>0?"(call writers nikal rahe / put writing)":s.fl<0?"(call writing / put unwinding)":"(saaf nahi)"}`)+
 row(s.px,`<b>Price</b> 15 min me ${s.m>=0?"+":""}${s.m.toFixed(1)} pts ${s.px?"confirm":"flat"}`);
-let en=sp,sl=null,tg=null;if(s.lab!=="WAIT"&&sup&&res){if(s.lab==="LONG"){sl=sup.k-CFG.px(sp);tg=res.k}else{sl=res.k+CFG.px(sp);tg=sup.k}}
+let en=sp,sl=null,tg=null;if(s.lab!=="WAIT"&&sup&&res){if(s.lab==="LONG"){sl=+(sup.k-CFG.px(sp)).toFixed(CFG.dp);tg=res.k}else{sl=+(res.k+CFG.px(sp)).toFixed(CFG.dp);tg=sup.k}}
 if(sl!=null){const rk=Math.abs(en-sl),rw=s.lab==="LONG"?tg-en:en-tg,rr=rk?rw/rk:0,vd=rw<=0?["\u2718 target nahi","r"]:rr>=1.5?["\u2714 layak","g"]:rr>=1?["~ theek","y"]:["\u2718 skip, reward kam","r"];
 $("lvl").innerHTML=`<tr><td>Entry</td><td><b>${(en-CFG.px(en)/2).toFixed(CFG.dp)}\u2013${(en+CFG.px(en)/2).toFixed(CFG.dp)}</b></td></tr><tr><td>SL</td><td class="r"><b>${sl}</b> (${rk.toFixed(CFG.dp)} pts)</td></tr><tr><td>Target</td><td class="g"><b>${tg}</b> (${rw.toFixed(CFG.dp)} pts)</td></tr><tr><td>R : R</td><td><b>1 : ${Math.max(rr,0).toFixed(1)}</b> <b class="${vd[1]}">${vd[0]}</b></td></tr>`}
 else $("lvl").innerHTML='<tr><td colspan="2" class="m">Signal confirm hone pe Entry / SL / Target aayenge</td></tr>';
@@ -162,10 +174,10 @@ const st=Math.ceil(n/9);labs.forEach((l,i)=>{if(i%st===0||i===n-1)h+=`<text x="$
 function sb(el,rows,ka,kb,pl){const n=rows.length,L=50,gw=64,bw=24,W=L+n*gw+10,H=250,T=24,B=48;
 const vs=rows.flatMap(r=>[r[ka],r[kb]]),mx=Math.max(0,...vs),mn=Math.min(0,...vs),rg=(mx-mn)||1,y=v=>T+(mx-v)/rg*(H-T-B);
 let h=`<svg viewBox="0 0 ${W} ${H}" style="min-width:${W*.85|0}px"><line x1="${L}" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="#3a4766"/><text x="${L-4}" y="${y(mx)+3}" text-anchor="end" font-size="9" fill="#9fc4ff">${cmp(mx)}</text>`;
-rows.forEach((r,i)=>{const gx=L+i*gw,A=r.k===D.atm,p=r[kb]/(r[ka]||1);if(A)h+=`<rect x="${gx}" y="${T-14}" width="${gw}" height="${H-T-B+54}" fill="rgba(79,195,247,.14)"/>`;
+rows.forEach((r,i)=>{const gx=L+i*gw,A=r.k===D.atm,p=r[kb]/(r[ka]||1);if(r.k===SELK)h+=`<rect x="${gx}" y="${T-14}" width="${gw}" height="${H-T-B+54}" fill="rgba(255,213,79,.16)" stroke="#ffd54f" stroke-width="2"/>`;if(A)h+=`<rect x="${gx}" y="${T-14}" width="${gw}" height="${H-T-B+54}" fill="rgba(79,195,247,.14)"/>`;
 [[r[ka],"#39ff14"],[r[kb],"#ff1744"]].forEach(([v,c],j)=>{const x=gx+8+j*(bw+4),y1=y(v),yt=Math.min(y(0),y1);
 h+=`<rect x="${x}" y="${yt}" width="${bw}" height="${Math.max(1,Math.abs(y1-y(0)))}" fill="${c}"/><text x="${x+bw/2}" y="${yt-3}" text-anchor="middle" font-size="9" font-weight="700" fill="#e6ebf5">${cmp(v)}</text>`});
-h+=`<text x="${gx+gw/2}" y="${H-B+16}" text-anchor="middle" font-size="11" font-weight="700" fill="${A?"#4fc3f7":"#ffd54f"}">${r.k}</text><text x="${gx+gw/2}" y="${H-B+32}" text-anchor="middle" font-size="11" font-weight="700" fill="${p>=1?"#39ff14":"#ff5252"}">${f2(p)}</text>`});
+h+=`<text x="${gx+gw/2}" y="${H-B+16}" text-anchor="middle" font-size="11" font-weight="700" fill="${A?"#4fc3f7":"#ffd54f"}">${r.k}</text><text x="${gx+gw/2}" y="${H-B+32}" text-anchor="middle" font-size="11" font-weight="700" fill="${p>=1?"#39ff14":"#ff5252"}">${f2(p)}</text><rect x="${gx}" y="${T-14}" width="${gw}" height="${H-T-B+54}" fill="transparent" style="cursor:pointer" onclick="DASH.${K}.selK(${r.k})"/>`});
 el.innerHTML=h+`<text x="2" y="${H-B+32}" font-size="10" fill="#9fc4ff">${pl}</text></svg>`}
 
 function render(){if(!D)return;const n=near8(),S=k=>n.reduce((x,r)=>x+r[k],0),t=D.t;
@@ -179,7 +191,7 @@ function mini(id,t,a,b){const m=Math.max(Math.abs(a),Math.abs(b),1),p=ratio(b,a)
 // ---- history ----
 const MON={Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
 const fixD=s=>{const m=String(s).match(/^[A-Za-z]{3} ([A-Za-z]{3}) (\d{2}) (\d{4})/);return m?m[2]+" "+m[1]+" "+m[3]:s},fixT=s=>{const m=String(s).match(/(\d{2}:\d{2}:\d{2}) GMT/);return m?m[1]:s};
-async function fetchHist(){try{const j=await getJ(1);HIST=(j.hist||[]).map(r=>({...r,d:fixD(r.d),t:fixT(r.t)}));renderHist();tp()}catch(e){$("hnote").textContent="History load nahi hui: "+e.message}}
+async function fetchHist(){try{const j=await getJ(1);const nh=(j.hist||[]).map(r=>({...r,d:fixD(r.d),t:fixT(r.t)}));if(nh.length||!HIST.length)HIST=nh;renderHist();tp()}catch(e){$("hnote").textContent="History load nahi hui: "+e.message}}
 function dayRows(){const dates=[...new Set(HIST.map(r=>r.d))],latest=dates[dates.length-1];if(selDate&&!dates.includes(selDate)&&selDate!=="ALL")selDate=null;
 const cur=selDate||latest;return{dates,latest,cur,a:cur==="ALL"?HIST:HIST.filter(r=>r.d===cur)}}
 // Signal 2 bars lagataar same ho tabhi confirm; exit tab jab WAIT/ulta 2 bars lagataar aaye
@@ -197,31 +209,33 @@ const sg=sigs(a),lab=a.map(r=>r.t.slice(0,5)),dc=sg.map(s=>s?SC[s.lab][0]:"#777"
 lc($("spC"),lab,[{v:a.map(r=>r.spot>0?r.spot:null),c:"#ffd54f"}],dc);
 lc($("oiC"),lab,[{v:a.map(r=>r.ceOI),c:"#39ff14"},{v:a.map(r=>r.peOI),c:"#ff1744"}]);
 const l=a[a.length-1];$("spInfo").textContent="Open "+(a.find(r=>r.spot>0)||{spot:0}).spot.toFixed(2)+" \u2192 Abhi "+(+l.spot).toFixed(2);
-const DC={BULL:"g",BEAR:"r",RANGE:"y"};
+const DCL={BULL:"g",BEAR:"r",RANGE:"y"};
 let h="<tr><th>#<br>Date</th><th>Time<br>Spot</th><th>ATM</th><th>CE OI<br>Chg</th><th>PE OI<br>Chg</th><th>PCR<br>Chg PCR</th><th>ATM PCR<br>ATM Chg</th><th>Bias</th><th>Signal</th><th>Day</th></tr>";
-a.map((r,i)=>[r,i]).reverse().forEach(([r,i])=>{const q=sg[i],c=q?SC[q.lab][0]:"#555",dd=dayLab(r),b=bs(r),lt=ltpFor(r),mv=mvc(r,i>0&&a[i-1].d===r.d?a[i-1]:null);
-h+=`<tr onclick="this.nextElementSibling.classList.toggle('x')"><td>${i+1}<br>${r.d.slice(0,6)}</td><td>${r.t}<br>${r.spot>0?(+r.spot).toFixed(2):"--"}</td><td class="y"><b>${r.atm||"--"}</b></td><td class="g">${cmp(r.ceOI)}<br><span class="${r.ceOC>=0?"g":"r"}">${sc(r.ceOC)}</span></td><td class="r">${cmp(r.peOI)}<br><span class="${r.peOC>=0?"g":"r"}">${sc(r.peOC)}</span></td><td>${f2(r.pcr)}<br>${f2(r.cpcr)}</td><td>${f2(r.apcr)}<br>${f2(r.acpcr)}</td><td class="${b>=0?"g":"r"}">${(b*100).toFixed(0)}%</td><td><span class="s" style="background:${c}">${q?q.lab:"--"}</span></td><td class="${DC[dd]}"><b>${dd}</b></td></tr><tr class="dt"><td colspan="10">ATM CE Vol <b>${fmt(r.aCeV)}</b> | ATM PE Vol <b>${fmt(r.aPeV)}</b> | CE LTP <b>${lt?f2(lt.c):"--"}</b> | PE LTP <b>${lt?f2(lt.p):"--"}</b><br>${mvH(mv)}</td></tr>`});
+a.map((r,i)=>[r,i]).reverse().forEach(([r,i])=>{const rk=r.d+"|"+r.t,on=SELR.has(rk),q=sg[i],c=q?SC[q.lab][0]:"#555",dd=dayLab(r),b=bs(r),lt=ltpFor(r),mv=mvc(r,i>0&&a[i-1].d===r.d?a[i-1]:null);
+h+=`<tr class="${on?"sel":""}" onclick="DASH.${K}.tr(this,'${rk}')"><td>${i+1}<br>${r.d.slice(0,6)}</td><td>${r.t}<br>${r.spot>0?(+r.spot).toFixed(2):"--"}</td><td class="y"><b>${r.atm||"--"}</b></td><td class="g">${cmp(r.ceOI)}<br><span class="${r.ceOC>=0?"g":"r"}">${sc(r.ceOC)}</span></td><td class="r">${cmp(r.peOI)}<br><span class="${r.peOC>=0?"g":"r"}">${sc(r.peOC)}</span></td><td>${f2(r.pcr)}<br>${f2(r.cpcr)}</td><td>${f2(r.apcr)}<br>${f2(r.acpcr)}</td><td class="${b>=0?"g":"r"}">${(b*100).toFixed(0)}%</td><td><span class="s" style="background:${c}">${q?q.lab:"--"}</span></td><td class="${DCL[dd]}"><b>${dd}</b></td></tr><tr class="dt${on?" x":""}"><td colspan="10">ATM CE Vol <b>${fmt(r.aCeV)}</b> | ATM PE Vol <b>${fmt(r.aPeV)}</b> | CE LTP <b>${lt?f2(lt.c):"--"}</b> | PE LTP <b>${lt?f2(lt.p):"--"}</b><br>${mvH(mv)}</td></tr>`});
 $("hist").innerHTML=h;$("hnote").textContent="Records: "+a.length+" | Row pe tap karo = ATM CE/PE Vol, LTP (browser me jama hota hai, page khula ho tab), OI MOVE dikhega. Bias = OI bias (+ve put side). Signal = panel ka confirm hua decision. Day = us bar pe poore din ka bias (BULL/BEAR/RANGE). Purane din ke liye bhi wahi rule se nikalta hai.";
 const n=HIST.length;$("tData").textContent="Data: "+HIST[n-1].d+" "+HIST[n-1].t}
-function dl(){const{a,cur}=dayRows(),sg=sigs(a);let c="Date,Time,Spot,ATM,CE OI,CE Chg OI,ATM CE Vol,ATM CE LTP,OI Move,PE OI,PE Chg OI,ATM PE Vol,ATM PE LTP,PCR,Chg OI PCR,ATM OI PCR,ATM Chg PCR,Signal,Day Bias\n";
-a.forEach((r,i)=>{const lt=ltpFor(r),mv=mvT(mvc(r,i>0&&a[i-1].d===r.d?a[i-1]:null));
-c+=[r.d,r.t,r.spot>0?(+r.spot).toFixed(2):"",r.atm,r.ceOI,r.ceOC,r.aCeV??"",lt?f2(lt.c):"",'"'+mv+'"',r.peOI,r.peOC,r.aPeV??"",lt?f2(lt.p):"",f2(r.pcr),f2(r.cpcr),f2(r.apcr),f2(r.acpcr),sg[i]?sg[i].lab:"",dayLab(r)].join(",")+"\n"});
-const x=document.createElement("a");x.href=URL.createObjectURL(new Blob([c],{type:"text/csv"}));x.download="pcr_history_"+String(cur).replace(/\s+/g,"_")+".csv";x.click()}
+function tr(el,k){const on=!SELR.has(k);on?SELR.add(k):SELR.delete(k);el.classList.toggle("sel",on);el.nextElementSibling.classList.toggle("x",on)}
+function selK(k){SELK=SELK===k?null:k;render()}
+function dl(){const{a,cur}=dayRows(),sg=sigs(a);let c="Date,Time,Spot,ATM,CE OI,CE Chg OI,ATM CE Vol,ATM CE LTP,OI Move,PE OI,PE Chg OI,ATM PE Vol,ATM PE LTP,PCR,Chg OI PCR,ATM OI PCR,ATM Chg PCR,OI Bias %,Put Side %,Score,Raw Signal,Signal,Signal Since,Signal Entry Spot,Day Bias\n";
+a.forEach((r,i)=>{const q=sg[i],b=bs(r),lt=ltpFor(r),mv=mvT(mvc(r,i>0&&a[i-1].d===r.d?a[i-1]:null));
+c+=[r.d,r.t,r.spot>0?(+r.spot).toFixed(2):"",r.atm,r.ceOI,r.ceOC,r.aCeV??"",lt?f2(lt.c):"",'"'+mv+'"',r.peOI,r.peOC,r.aPeV??"",lt?f2(lt.p):"",f2(r.pcr),f2(r.cpcr),f2(r.apcr),f2(r.acpcr),(b*100).toFixed(0),((1+b)*50).toFixed(0),q?q.s:"",q?q.L0:"",q?q.lab:"",q&&q.tm?q.tm:"",q&&q.en!=null?(+q.en).toFixed(2):"",dayLab(r)].join(",")+"\n"});
+const x=document.createElement("a");x.href=URL.createObjectURL(new Blob(["\ufeff"+c],{type:"text/csv;charset=utf-8"}));x.download="pcr_history_"+String(cur).replace(/\s+/g,"_")+".csv";x.click()}
 
 // ---- load ----
 async function load(){try{const j=await getJ(0);if(!j.rows||!j.rows.length){$("status").textContent="Data format alag hai. Keys: "+Object.keys(j).slice(0,8).join(", ");return}
 const list=parse(j.rows);if(!list.length){$("status").textContent="Valid rows nahi mili.";return}
 const sp=ok(j.spot)&&j.spot>0?j.spot:null,t={ceOI:0,peOI:0,ceOC:0,peOC:0};let atm=null,bd=1e9;
 list.forEach(r=>{t.ceOI+=r.ceOI;t.peOI+=r.peOI;t.ceOC+=r.ceOC;t.peOC+=r.peOC;if(sp){const d=Math.abs(r.k-sp);if(d<bd){bd=d;atm=r.k}}});
-D={list,spot:sp,atm,t};if(j.changedAt&&j.changedAt!==lastChanged){lastChanged=j.changedAt;recLtp(j.changedAt);fetchHist()}
+D={list,spot:sp,atm,t};if(j.changedAt&&j.changedAt!==lastChanged){lastChanged=j.changedAt;recLtp(j.changedAt);fetchHist()}else if(!HIST.length)fetchHist();
 const ist=new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Kolkata"})),m=ist.getHours()*60+ist.getMinutes(),wd=ist.getDay(),open=CFG.h24||(wd>=1&&wd<=5&&m>=555&&m<=930);
 $("mkt").textContent=open?"Market OPEN":"Market CLOSED";$("mkt").className="chip "+(open?"open":"closed");
 const age=j.changedAt?(Date.now()-j.changedAt)/60000:null,w=$("warn");
 if(open&&age!==null&&age>STALE_MIN){w.style.display="block";w.textContent="\u26A0 Data stale: "+Math.round(age)+" min se naya data nahi aaya. Signal pe bharosa mat karo."}else w.style.display="none";
-$("status").textContent="Checked "+nowIST().t+" | auto-refresh 30s"+(j.expiry?" | Exp "+j.expiry:"");render()}catch(e){$("status").textContent="Error: "+e.message}}
+$("status").textContent="Checked "+nowIST().t+" | auto-refresh 30s"+(j.expiry?" | Exp "+j.expiry:"")+(FB?" | \u26A0 server fail, purana data":"");render()}catch(e){$("status").textContent="Error: "+e.message+" | 8s me retry";clearTimeout(RT);RT=setTimeout(load,8000)}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){load();fetchHist();if(alertOn&&navigator.wakeLock)navigator.wakeLock.request("screen").then(l=>WL=l).catch(()=>{})}});
-bl();load();fetchHist();setInterval(load,REFRESH_MS);
-return{load,fetchHist,togAl,dl,setDate:v=>{selDate=v;renderHist()}}
+bl();setTimeout(()=>{load();fetchHist();setInterval(load,REFRESH_MS)},CFG.asset==="ETH"?4000:0);
+return{load,fetchHist,togAl,dl,tr,selK,setDate:v=>{selDate=v;renderHist()}}
 
 
 }
@@ -230,5 +244,6 @@ setInterval(()=>{const d=new Date(),z={timeZone:"Asia/Kolkata"};document.getElem
 const TPL=document.getElementById("tpl").innerHTML;
 CFGS.forEach(c=>{document.getElementById("secs").insertAdjacentHTML("beforeend",TPL.replace(/§/g,c.k));document.getElementById("tabs").insertAdjacentHTML("beforeend",`<button class="tab" id="tab-${c.k}" onclick="show('${c.k}')">${c.k}<b id="tab-${c.k}-s"></b></button>`);DASH[c.k]=makeDash(c.k,c)});
 let t0="NIFTY";try{t0=localStorage.getItem("tab")||t0}catch(e){}show(CFGS.some(c=>c.k===t0)?t0:"NIFTY");
+document.addEventListener("click",e=>{const t=e.target.closest(".card,.mini>div,.lv>div");if(t)t.classList.toggle("sel")});
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script></body></html>
