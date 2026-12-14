@@ -55,12 +55,14 @@ button.on{border-color:var(--g);color:var(--g);background:rgba(57,255,20,.14)}
 .card.sel,.mini>div.sel,.lv>div.sel{outline:2px solid var(--y);background:rgba(255,213,79,.12)}
 .hist tr.sel td{background:rgba(255,213,79,.2)!important;box-shadow:inset 0 1px 0 var(--y),inset 0 -1px 0 var(--y)}
 .hist tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--y),inset 0 1px 0 var(--y),inset 0 -1px 0 var(--y)}
-/* ---- live chart panel (TradingView) ---- */
+/* ---- live chart panel (TradingView / own candle chart) ---- */
 .tvp{padding:8px 10px 10px;margin-bottom:12px}.tvp h2{margin-bottom:8px}
 .tvc{display:flex;gap:6px;flex-wrap:wrap;align-items:center;text-transform:none;letter-spacing:0}
 .tfb{display:flex;gap:3px;flex-wrap:wrap}
 .tfb button,.tvc>button{padding:2px 9px;font-size:11px;font-weight:600}
-.tv{height:430px;border-radius:8px;overflow:hidden;background:#0b1226}.tv.big{height:720px}
+.tv{height:430px;border-radius:8px;overflow:hidden;background:#0b1226;position:relative}.tv.big{height:720px}
+.tvl{position:absolute;right:10px;top:8px;z-index:2;font-size:11px;font-weight:600;color:var(--b);text-decoration:none;background:rgba(5,10,24,.85);border:1px solid var(--line);border-radius:6px;padding:2px 8px}
+.tvl:hover{border-color:var(--b)}
 @media(max-width:1000px){.g4{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}}
 @media(max-width:560px){.g4{grid-template-columns:1fr}.hr{width:100%;justify-content:space-between}.tv{height:340px}.tv.big{height:560px}}
 /* ===== Badshah Trade Pro v2 (mockup style, gold accents) ===== */
@@ -152,8 +154,11 @@ th{color:var(--gd)}
 <div class="wrap"><table id="§-hist" class="hist"></table></div><div class="note" id="§-hnote"></div></details></div>
 </main></section></template>
 <script>
+/* FIX: NIFTY ke liye own:true. TradingView ka free embed NSE:NIFTY allow nahi karta
+   ("This symbol is only available on TradingView"). Isliye NIFTY ka Live Chart ab apni
+   history data (spot) se candle chart banata hai. BTC/ETH TradingView widget hi use karte hain. */
 const CFGS=[
-{k:"NIFTY",tv:"NSE:NIFTY",url:"https://script.google.com/macros/s/AKfycbxLwtapw_RD4T4KQfdLRI3mL2Qq7vopscHbttW3r7vxM7yGwVZoCC0pi4zIS4daNG74zw/exec",h24:false,px:()=>10,dp:0},
+{k:"NIFTY",tv:"NSE:NIFTY",own:true,url:"https://script.google.com/macros/s/AKfycbxLwtapw_RD4T4KQfdLRI3mL2Qq7vopscHbttW3r7vxM7yGwVZoCC0pi4zIS4daNG74zw/exec",h24:false,px:()=>10,dp:0},
 {k:"BTC",tv:"BINANCE:BTCUSDT",url:"https://script.google.com/macros/s/AKfycbzbVNjZeyS4vRn4DHA_mXWElNxGFsKQEg6sBxua6K-iH7tSkpA2TSTmJlGcvxc9tt4z/exec",asset:"BTC",exp:0,h24:true,px:s=>s*0.0004,dp:0},
 {k:"ETH",tv:"BINANCE:ETHUSDT",url:"https://script.google.com/macros/s/AKfycbzbVNjZeyS4vRn4DHA_mXWElNxGFsKQEg6sBxua6K-iH7tSkpA2TSTmJlGcvxc9tt4z/exec",asset:"ETH",exp:0,h24:true,px:s=>s*0.0004,dp:1}];
 const DASH={},MKT={},SUM={};let ACT="NIFTY";
@@ -294,23 +299,43 @@ if(s.lab==="SHORT"&&sup&&sp-sup.k<CFG.px(sp)*2.5)w="\u26A0 Support "+sup.k+" boh
 $("tpN").innerHTML=(s.raw!==s.L0?"<b class='y'>Raw "+s.raw+" tha, par day bias ulta hai = sirf bounce, block kiya.</b> ":"")+(s.lab==="WAIT"?"Teeno signal ek taraf nahi = no trade zone. Wait karo.":"Entry: apne chart pe 5-min candle close ke baad. SL: "+(s.lab==="LONG"?"support":"resistance")+" ke us paar.")+(w?"<br><b class='y'>"+w+"</b>":"")+"<br>Ye filter hai, guarantee nahi. Pehle paper/chhoti qty pe test karo.";
 $("tpT").textContent="Bar: "+a[a.length-1].t.slice(0,5)}
 
-// ---- live chart (TradingView) + timeframe selector ----
+// ---- live chart: BTC/ETH = TradingView widget | NIFTY = apna candle chart (TradingView NSE embed block karta hai) ----
 const TF=[["1","1m"],["3","3m"],["5","5m"],["15","15m"],["30","30m"],["60","1H"],["240","4H"],["D","1D"]];
+const TFO=[["5","5m"],["15","15m"],["30","30m"],["60","1H"],["D","1D"]]; // own chart: data 5-min bars ka hai, isliye 1m/3m nahi
+const TFL=CFG.own?TFO:TF;
 let tfv="5",tvOn=true,tvBig=false,tvBuilt=false;
 try{tfv=localStorage.getItem("tf_"+K)||"5";tvOn=localStorage.getItem("tvOn_"+K)!=="0";tvBig=localStorage.getItem("tvBig_"+K)==="1"}catch(e){}
-if(!TF.some(x=>x[0]===tfv))tfv="5";
+if(!TFL.some(x=>x[0]===tfv))tfv="5";
 const sv=(k,v)=>{try{localStorage.setItem(k+"_"+K,v)}catch(e){}};
-function tvBtns(){$("tfb").innerHTML=TF.map(([v,l])=>`<button class="${v===tfv?"on":""}" onclick="DASH.${K}.tf('${v}')">${l}</button>`).join("");
-$("tvz").textContent=tvBig?"\u26F6 Chhota":"\u26F6 Bada";$("tvt").textContent=tvOn?"\u25BE Hide":"\u25B8 Show";$("tvSym").textContent=CFG.tv+" | "+(TF.find(x=>x[0]===tfv)||[0,""])[1]}
-function tvDraw(){const el=$("tv");if(!el)return;el.classList.toggle("big",tvBig);el.innerHTML="";
+function tvBtns(){$("tfb").innerHTML=TFL.map(([v,l])=>`<button class="${v===tfv?"on":""}" onclick="DASH.${K}.tf('${v}')">${l}</button>`).join("");
+$("tvz").textContent=tvBig?"\u26F6 Chhota":"\u26F6 Bada";$("tvt").textContent=tvOn?"\u25BE Hide":"\u25B8 Show";$("tvSym").textContent=CFG.tv+(CFG.own?" (own chart)":"")+" | "+(TFL.find(x=>x[0]===tfv)||[0,""])[1]}
+// HIST ke spot se OHLC candles (har candle ka open = pichli candle ka close, isse 5m me bhi body dikhti hai)
+function candles(){const m=tfv==="D"?1440:+tfv,map=new Map(),out=[];
+HIST.forEach(r=>{const s=+r.spot;if(!(s>0))return;const st=sod(r.t);if(!isFinite(st))return;const k=m===1440?r.d:r.d+"|"+Math.floor(st/60/m);let c=map.get(k);
+if(!c){const pv=out[out.length-1],o=pv&&pv.d===r.d?pv.c:s;c={d:r.d,t:r.t.slice(0,5),o,h:Math.max(o,s),l:Math.min(o,s),c:s};map.set(k,c);out.push(c)}
+else{c.h=Math.max(c.h,s);c.l=Math.min(c.l,s);c.c=s}});return out.slice(-80)}
+function drawOwn(){const el=$("tv");if(!el)return;el.classList.toggle("big",tvBig);
+const lk='<a class="tvl" href="https://www.tradingview.com/chart/?symbol='+encodeURIComponent(CFG.tv)+'" target="_blank" rel="noopener">TradingView pe kholo &#8599;</a>',cs=candles();
+if(cs.length<2){el.innerHTML='<div class="note" style="padding:14px">Chart ke liye data kam hai (history load ho rahi hai).</div>'+lk;tvBuilt=true;return}
+const W=900,H=400,L=8,R=62,T=14,B=26,n=cs.length,lo0=Math.min(...cs.map(c=>c.l)),hi0=Math.max(...cs.map(c=>c.h)),pd=(hi0-lo0)*.08||1,mn=lo0-pd,mx=hi0+pd,
+y=q=>T+(mx-q)/(mx-mn)*(H-T-B),cw=(W-L-R)/n,x=i=>L+cw*(i+.5),bw=Math.max(2,cw*.6);
+let h=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" style="width:100%;height:100%">`;
+for(let k=0;k<=5;k++){const q=mn+(mx-mn)*k/5;h+=`<line x1="${L}" x2="${W-R}" y1="${y(q)}" y2="${y(q)}" stroke="#1c2640"/><text x="${W-R+5}" y="${y(q)+3}" font-size="11" fill="#9fc4ff">${q.toFixed(CFG.dp)}</text>`}
+cs.forEach((c,i)=>{const up=c.c>=c.o,col=up?"#39ff14":"#ff1744",yt=Math.min(y(c.o),y(c.c));
+h+=`<line x1="${x(i)}" x2="${x(i)}" y1="${y(c.h)}" y2="${y(c.l)}" stroke="${col}" stroke-width="1.5"/><rect x="${x(i)-bw/2}" y="${yt}" width="${bw}" height="${Math.max(1.5,Math.abs(y(c.o)-y(c.c)))}" fill="${col}"><title>${c.d} ${c.t} | O ${c.o.toFixed(2)} H ${c.h.toFixed(2)} L ${c.l.toFixed(2)} C ${c.c.toFixed(2)}</title></rect>`});
+const lc2=cs[n-1],lcol=lc2.c>=lc2.o?"#39ff14":"#ff1744";
+h+=`<line x1="${L}" x2="${W-R}" y1="${y(lc2.c)}" y2="${y(lc2.c)}" stroke="${lcol}" stroke-dasharray="4 3"/><rect x="${W-R}" y="${y(lc2.c)-9}" width="${R-2}" height="18" rx="3" fill="${lcol}"/><text x="${W-R+4}" y="${y(lc2.c)+4}" font-size="11" font-weight="700" fill="#000">${lc2.c.toFixed(CFG.dp)}</text>`;
+const stp=Math.ceil(n/8);cs.forEach((c,i)=>{if(i%stp===0||i===n-1){const nd=i===0||cs[i-1].d!==c.d;h+=`<text x="${x(i)}" y="${H-B+16}" text-anchor="middle" font-size="11" fill="#fff">${tfv==="D"?c.d.slice(0,6):(nd?c.d.slice(0,6)+" ":"")+c.t}</text>`}});
+el.innerHTML=h+"</svg>"+lk;tvBuilt=true}
+function tvDraw(){const el=$("tv");if(!el)return;if(CFG.own){drawOwn();return}el.classList.toggle("big",tvBig);el.innerHTML="";
 if(typeof TradingView==="undefined"){el.innerHTML='<div class="note" style="padding:14px">TradingView script load nahi hui. Internet check karo aur page refresh karo.</div>';return}
 try{new TradingView.widget({container_id:K+"-tv",symbol:CFG.tv,interval:tfv,timezone:"Asia/Kolkata",theme:"dark",style:"1",locale:"en",autosize:true,
 hide_side_toolbar:false,allow_symbol_change:false,backgroundColor:"#0b1226",toolbar_bg:"#0b1226",enable_publishing:false,withdateranges:true,save_image:false});tvBuilt=true}catch(e){el.innerHTML='<div class="note" style="padding:14px">Chart error: '+e.message+'</div>'}}
 function tf(v){tfv=v;sv("tf",v);tvBtns();if(tvOn)tvDraw()}
-function tvTog(){tvOn=!tvOn;sv("tvOn",tvOn?"1":"0");$("tvw").style.display=tvOn?"":"none";tvBtns();if(tvOn&&!tvBuilt)tvDraw()}
+function tvTog(){tvOn=!tvOn;sv("tvOn",tvOn?"1":"0");$("tvw").style.display=tvOn?"":"none";tvBtns();if(tvOn&&(!tvBuilt||CFG.own))tvDraw()}
 function tvSize(){tvBig=!tvBig;sv("tvBig",tvBig?"1":"0");tvBtns();if(tvOn)tvDraw()}
 // section visible hone par hi chart banta hai (3 chart ek saath load na ho)
-function chartInit(){tvBtns();$("tvw").style.display=tvOn?"":"none";if(tvOn&&!tvBuilt)tvDraw()}
+function chartInit(){tvBtns();$("tvw").style.display=tvOn?"":"none";if(tvOn&&(!tvBuilt||CFG.own))tvDraw()}
 
 // ---- charts ----
 function lc(el,labs,ss,dots){const v=ss.flatMap(s=>s.v).filter(ok);if(v.length<2){el.innerHTML='<div class="note">Data kam hai.</div>';return}
@@ -364,7 +389,8 @@ let h="<tr><th>#<br>Date</th><th>Time<br>Spot</th><th>ATM</th><th>CE OI<br>Chg</
 a.map((r,i)=>[r,i]).reverse().forEach(([r,i])=>{const rk=r.d+"|"+r.t,on=SELR.has(rk),q=sg[i],c=q?SC[q.lab][0]:"#555",dd=dayLab(r),b=bs(r),lt=ltpFor(r),mv=mvc(r,i>0&&a[i-1].d===r.d?a[i-1]:null);
 h+=`<tr class="${on?"sel":""}" onclick="DASH.${K}.tr(this,'${rk}')"><td>${i+1}<br>${r.d.slice(0,6)}</td><td>${r.t}<br>${r.spot>0?(+r.spot).toFixed(2):"--"}</td><td class="y"><b>${r.atm||"--"}</b></td><td class="g">${cmp(r.ceOI)}<br><span class="${r.ceOC>=0?"g":"r"}">${sc(r.ceOC)}</span></td><td class="r">${cmp(r.peOI)}<br><span class="${r.peOC>=0?"g":"r"}">${sc(r.peOC)}</span></td><td>${f2(r.pcr)}<br>${f2(r.cpcr)}</td><td>${f2(r.apcr)}<br>${f2(r.acpcr)}</td><td class="${b>=0?"g":"r"}">${(b*100).toFixed(0)}%</td><td><span class="s" style="background:${c}">${q?q.lab:"--"}</span></td><td class="${DCL[dd]}"><b>${dd}</b></td></tr><tr class="dt${on?" x":""}"><td colspan="10">ATM CE Vol <b>${fmt(r.aCeV)}</b> | ATM PE Vol <b>${fmt(r.aPeV)}</b> | CE LTP <b>${lt?f2(lt.c):"--"}</b> | PE LTP <b>${lt?f2(lt.p):"--"}</b><br>${mvH(mv)}</td></tr>`});
 $("hist").innerHTML=h;$("hnote").textContent="Records: "+a.length+" | Row pe tap karo = ATM CE/PE Vol, LTP (browser me jama hota hai, page khula ho tab), OI MOVE dikhega. Bias = OI bias (+ve put side). Signal = panel ka confirm hua decision. Day = us bar pe poore din ka bias (BULL/BEAR/RANGE). Purane din ke liye bhi wahi rule se nikalta hai.";
-const n=HIST.length;$("tData").textContent="Data: "+HIST[n-1].d+" "+HIST[n-1].t}
+const n=HIST.length;$("tData").textContent="Data: "+HIST[n-1].d+" "+HIST[n-1].t;
+if(CFG.own&&tvOn&&ACT===K)drawOwn()}
 function tr(el,k){const on=!SELR.has(k);on?SELR.add(k):SELR.delete(k);el.classList.toggle("sel",on);el.nextElementSibling.classList.toggle("x",on)}
 function selK(k){SELK=SELK===k?null:k;render()}
 function dl(){const{a,cur}=dayRows(),sg=sigs(a);let c="Date,Time,Spot,ATM,CE OI,CE Chg OI,ATM CE Vol,ATM CE LTP,OI Move,PE OI,PE Chg OI,ATM PE Vol,ATM PE LTP,PCR,Chg OI PCR,ATM OI PCR,ATM Chg PCR,OI Bias %,Put Side %,Score,Raw Signal,Signal,Signal Since,Signal Entry Spot,Day Bias\n";
