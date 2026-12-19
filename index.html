@@ -43,7 +43,11 @@ main{padding:12px 14px;max-width:1400px;margin:auto}
 .card small{color:var(--mut);font-size:10.5px;font-weight:700;text-transform:uppercase}.card div{font-size:22px;font-weight:700}
 svg{width:100%;height:auto;display:block}.sc{overflow-x:auto}.mini{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.mini>div{background:#0b1430;border:1px solid var(--line);border-radius:10px;padding:8px 12px}.mini small{color:var(--mut);font-size:10.5px;font-weight:700;display:flex;justify-content:space-between}.mb{display:flex;align-items:center;gap:6px;margin:3px 0}.mb span{width:20px;font-weight:700;font-size:11px}.mb em{flex:1;display:block}.mb i{display:block;height:10px;border-radius:3px;min-width:2px}.mb b{font-size:12px;min-width:56px;text-align:right}.note{color:var(--mut);font-size:11px;margin-top:5px}
 .lg{font-size:11px;font-weight:400;text-transform:none}.lg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 3px 0 8px}
-.wrap{overflow-x:hidden;overflow-y:auto;max-height:420px}.hist{font-size:10px}.hist th,.hist td{padding:3px 3px;text-align:right}.hist td:first-child,.hist th:first-child{text-align:left}.dt{display:none}.dt.x{display:table-row}.dt td{text-align:left!important;color:var(--mut);background:#151d30;line-height:1.6}.hist td{line-height:1.3}.hist tr[onclick]{cursor:pointer}.hist .s{padding:0 5px;font-size:9.5px}table{border-collapse:collapse;width:100%;font-size:11.5px}
+.wrap{overflow-x:auto;overflow-y:auto;max-height:420px}
+.mvb{display:inline-block;padding:1px 7px;border-radius:8px;font-weight:700;color:#000;margin-right:4px}
+.mvb.pt{background:#ff1744;color:#fff}.mvb.ca{background:#39ff14}
+.mvb.cont{background:#b388ff;color:#000;box-shadow:0 0 8px #b388ff;border:1px solid #fff}
+.tre{font-weight:700}.tre.bu{color:#39ff14}.tre.be{color:#ff1744}.hist{font-size:10px}.hist th,.hist td{padding:3px 3px;text-align:right}.hist td:first-child,.hist th:first-child{text-align:left}.dt{display:none}.dt.x{display:table-row}.dt td{text-align:left!important;color:var(--mut);background:#151d30;line-height:1.6}.hist td{line-height:1.3}.hist tr[onclick]{cursor:pointer}.hist .s{padding:0 5px;font-size:9.5px}table{border-collapse:collapse;width:100%;font-size:11.5px}
 th,td{padding:4px 7px;text-align:right;white-space:nowrap;border-bottom:1px solid #1a2336}
 th{position:sticky;top:0;background:#14204a;color:var(--y)}td:nth-child(-n+4),th:nth-child(-n+4){text-align:center}
 .s{font-weight:700;border-radius:10px;padding:1px 9px;color:#000}
@@ -221,6 +225,14 @@ LTPL.forEach(x=>{if(x.d!==r.d)return;const d=Math.abs(sod(x.t)-t);if(d<=bd){bd=d
 const mvc=(r,p)=>{if(!p)return null;const f=(c,q)=>c===0&&q===0?["same",0]:(c>=q?["CALL",c]:["PUT",q]);return[f(r.ceOI-p.ceOI,r.peOI-p.peOI),f(r.ceOC-p.ceOC,r.peOC-p.peOC)]};
 const mvx=x=>x[1]>0?x[0]+" +"+Math.round(x[1]):x[0]==="same"?"same":"Dono ghate";
 const mvH=m=>!m?"--":m.map((x,i)=>(i?"Chg OI":"OI")+": "+(x[1]>0?`<b class="${x[0]==="CALL"?"g":"r"}">${x[0]}\u2191 ${sc(x[1])}</b>`:mvx(x))).join(" | "),mvT=m=>!m?"":m.map((x,i)=>(i?"Chg OI":"OI")+": "+mvx(x)).join(" | ");
+// OI Move side: jis side ka OI zyada BADHA (pichle bar se). Dono nahi badhe = NONE
+const CONT_N=3; // itne bar lagataar same side = Continuous
+const oiSide=(a,i)=>{if(i<1||a[i-1].d!==a[i].d)return null;const dc=a[i].ceOI-a[i-1].ceOI,dp=a[i].peOI-a[i-1].peOI;
+if(!(dc>0||dp>0))return{s:"NONE",v:0};return dp>=dc?{s:"PUT",v:dp}:{s:"CALL",v:dc}};
+const oiStreak=(a,i)=>{const x=oiSide(a,i);if(!x||x.s==="NONE")return 0;let n=1;for(let k=i-1;k>=1;k--){const y=oiSide(a,k);if(y&&y.s===x.s)n++;else break}return n};
+const trendEnt=(side,r,q)=>{if(!q||!ok(r.apcr))return"WAIT";
+if(side==="PUT"&&r.apcr<1&&q.s===0)return"Entry for bullish";
+if(side==="CALL"&&r.apcr>0.90&&q.s===0)return"Entry for bearish";return"WAIT"};
 const dayLab=r=>{const b=bs(r);return b>=BULL?"BULL":b<=BEAR?"BEAR":"RANGE"},sc=v=>(v>0?"+":"")+cmp(v);
 function sig(a,i){if(i<LB)return null;const c=a[i],p=a[i-LB];
 if(![c.ceOC,c.peOC,p.ceOC,p.peOC,c.ceOI,p.ceOI,c.peOI,p.peOI,c.spot,p.spot].every(ok)||!(c.spot>0)||!(p.spot>0))return null;
@@ -385,17 +397,19 @@ lc($("spC"),lab,[{v:a.map(r=>r.spot>0?r.spot:null),c:"#ffd54f"}],dc);
 lc($("oiC"),lab,[{v:a.map(r=>r.ceOI),c:"#3d8bff"},{v:a.map(r=>r.peOI),c:"#ff4d94"}]);
 const l=a[a.length-1];$("spInfo").textContent="Open "+(a.find(r=>r.spot>0)||{spot:0}).spot.toFixed(2)+" \u2192 Abhi "+(+l.spot).toFixed(2);
 const DCL={BULL:"g",BEAR:"r",RANGE:"y"};
-let h="<tr><th>#<br>Date</th><th>Time<br>Spot</th><th>ATM</th><th>CE OI<br>Chg</th><th>PE OI<br>Chg</th><th>PCR<br>Chg PCR</th><th>ATM PCR<br>ATM Chg</th><th>Bias</th><th>Signal</th><th>Day</th></tr>";
+let h="<tr><th>#<br>Date</th><th>Time<br>Spot</th><th>ATM</th><th>CE OI<br>Chg</th><th>PE OI<br>Chg</th><th>PCR<br>Chg PCR</th><th>ATM PCR<br>ATM Chg</th><th>Bias</th><th>Signal</th><th>Day</th><th>OI Move<br>(vs pichla bar)</th><th>TREND ENTRY</th></tr>";
 a.map((r,i)=>[r,i]).reverse().forEach(([r,i])=>{const rk=r.d+"|"+r.t,on=SELR.has(rk),q=sg[i],c=q?SC[q.lab][0]:"#555",dd=dayLab(r),b=bs(r),lt=ltpFor(r),mv=mvc(r,i>0&&a[i-1].d===r.d?a[i-1]:null);
-h+=`<tr class="${on?"sel":""}" onclick="DASH.${K}.tr(this,'${rk}')"><td>${i+1}<br>${r.d.slice(0,6)}</td><td>${r.t}<br>${r.spot>0?(+r.spot).toFixed(2):"--"}</td><td class="y"><b>${r.atm||"--"}</b></td><td class="g">${cmp(r.ceOI)}<br><span class="${r.ceOC>=0?"g":"r"}">${sc(r.ceOC)}</span></td><td class="r">${cmp(r.peOI)}<br><span class="${r.peOC>=0?"g":"r"}">${sc(r.peOC)}</span></td><td>${f2(r.pcr)}<br>${f2(r.cpcr)}</td><td>${f2(r.apcr)}<br>${f2(r.acpcr)}</td><td class="${b>=0?"g":"r"}">${(b*100).toFixed(0)}%</td><td><span class="s" style="background:${c}">${q?q.lab:"--"}</span></td><td class="${DCL[dd]}"><b>${dd}</b></td></tr><tr class="dt${on?" x":""}"><td colspan="10">ATM CE Vol <b>${fmt(r.aCeV)}</b> | ATM PE Vol <b>${fmt(r.aPeV)}</b> | CE LTP <b>${lt?f2(lt.c):"--"}</b> | PE LTP <b>${lt?f2(lt.p):"--"}</b><br>${mvH(mv)}</td></tr>`});
+h+=`<tr class="${on?"sel":""}" onclick="DASH.${K}.tr(this,'${rk}')"><td>${i+1}<br>${r.d.slice(0,6)}</td><td>${r.t}<br>${r.spot>0?(+r.spot).toFixed(2):"--"}</td><td class="y"><b>${r.atm||"--"}</b></td><td class="g">${cmp(r.ceOI)}<br><span class="${r.ceOC>=0?"g":"r"}">${sc(r.ceOC)}</span></td><td class="r">${cmp(r.peOI)}<br><span class="${r.peOC>=0?"g":"r"}">${sc(r.peOC)}</span></td><td>${f2(r.pcr)}<br>${f2(r.cpcr)}</td><td>${f2(r.apcr)}<br>${f2(r.acpcr)}</td><td class="${b>=0?"g":"r"}">${(b*100).toFixed(0)}%</td><td><span class="s" style="background:${c}">${q?q.lab:"--"}</span></td><td class="${DCL[dd]}"><b>${dd}</b></td>${(()=>{const o=oiSide(a,i),n=oiStreak(a,i),te=trendEnt(o?o.s:"",r,q);
+const mv=!o?"--":o.s==="NONE"?'<span class="m">Dono ghate</span>':`<span class="mvb ${o.s==="PUT"?"pt":"ca"}">${o.s} SIDE +${cmp(o.v)}</span>`+(n>=CONT_N?`<span class="mvb cont">Continuous ${o.s} x${n}</span>`:"");
+return `<td style="text-align:left">${mv}</td><td class="tre ${te==="Entry for bullish"?"bu":te==="Entry for bearish"?"be":"m"}">${te}</td>`})()}</tr><tr class="dt${on?" x":""}"><td colspan="12">ATM CE Vol <b>${fmt(r.aCeV)}</b> | ATM PE Vol <b>${fmt(r.aPeV)}</b> | CE LTP <b>${lt?f2(lt.c):"--"}</b> | PE LTP <b>${lt?f2(lt.p):"--"}</b><br>${mvH(mv)}</td></tr>`});
 $("hist").innerHTML=h;$("hnote").textContent="Records: "+a.length+" | Row pe tap karo = ATM CE/PE Vol, LTP (browser me jama hota hai, page khula ho tab), OI MOVE dikhega. Bias = OI bias (+ve put side). Signal = panel ka confirm hua decision. Day = us bar pe poore din ka bias (BULL/BEAR/RANGE). Purane din ke liye bhi wahi rule se nikalta hai.";
 const n=HIST.length;$("tData").textContent="Data: "+HIST[n-1].d+" "+HIST[n-1].t;
 if(CFG.own&&tvOn&&ACT===K)drawOwn()}
 function tr(el,k){const on=!SELR.has(k);on?SELR.add(k):SELR.delete(k);el.classList.toggle("sel",on);el.nextElementSibling.classList.toggle("x",on)}
 function selK(k){SELK=SELK===k?null:k;render()}
-function dl(){const{a,cur}=dayRows(),sg=sigs(a);let c="Date,Time,Spot,ATM,CE OI,CE Chg OI,ATM CE Vol,ATM CE LTP,OI Move,PE OI,PE Chg OI,ATM PE Vol,ATM PE LTP,PCR,Chg OI PCR,ATM OI PCR,ATM Chg PCR,OI Bias %,Put Side %,Score,Raw Signal,Signal,Signal Since,Signal Entry Spot,Day Bias\n";
+function dl(){const{a,cur}=dayRows(),sg=sigs(a);let c="Date,Time,Spot,ATM,CE OI,CE Chg OI,ATM CE Vol,ATM CE LTP,OI Move,PE OI,PE Chg OI,ATM PE Vol,ATM PE LTP,PCR,Chg OI PCR,ATM OI PCR,ATM Chg PCR,OI Bias %,Put Side %,Score,Raw Signal,Signal,Signal Since,Signal Entry Spot,Day Bias,OI Move Side,Continuous,Trend Entry\n";
 a.forEach((r,i)=>{const q=sg[i],b=bs(r),lt=ltpFor(r),mv=mvT(mvc(r,i>0&&a[i-1].d===r.d?a[i-1]:null));
-c+=[r.d,r.t,r.spot>0?(+r.spot).toFixed(2):"",r.atm,r.ceOI,r.ceOC,r.aCeV??"",lt?f2(lt.c):"",'"'+mv+'"',r.peOI,r.peOC,r.aPeV??"",lt?f2(lt.p):"",f2(r.pcr),f2(r.cpcr),f2(r.apcr),f2(r.acpcr),(b*100).toFixed(0),((1+b)*50).toFixed(0),q?q.s:"",q?q.L0:"",q?q.lab:"",q&&q.tm?q.tm:"",q&&q.en!=null?(+q.en).toFixed(2):"",dayLab(r)].join(",")+"\n"});
+c+=[r.d,r.t,r.spot>0?(+r.spot).toFixed(2):"",r.atm,r.ceOI,r.ceOC,r.aCeV??"",lt?f2(lt.c):"",'"'+mv+'"',r.peOI,r.peOC,r.aPeV??"",lt?f2(lt.p):"",f2(r.pcr),f2(r.cpcr),f2(r.apcr),f2(r.acpcr),(b*100).toFixed(0),((1+b)*50).toFixed(0),q?q.s:"",q?q.L0:"",q?q.lab:"",q&&q.tm?q.tm:"",q&&q.en!=null?(+q.en).toFixed(2):"",dayLab(r),(()=>{const o=oiSide(a,i),n=oiStreak(a,i);return [o?(o.s==="NONE"?"NONE":o.s+" SIDE +"+Math.round(o.v)):"",o&&n>=CONT_N?"Continuous "+o.s+" x"+n:"",trendEnt(o?o.s:"",r,q)]})()].join(",")+"\n"});
 const x=document.createElement("a");x.href=URL.createObjectURL(new Blob(["\ufeff"+c],{type:"text/csv;charset=utf-8"}));x.download="pcr_history_"+String(cur).replace(/\s+/g,"_")+".csv";x.click()}
 
 // ---- load ----
@@ -506,7 +520,7 @@ if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch((
   .fit .bw{margin:0;flex:1;min-height:0;position:relative}
   .fit .bw .wrap{position:absolute;inset:0;height:auto}
   .fit .bw .note{display:none}
-  .fit .a-hist.open{grid-area:3/1/6/3;z-index:5;background:#050e26}
+  .fit .a-hist.open{grid-area:3/1/6/-1;z-index:5;background:#050e26}
   .fit .a-hist .hist th,.fit .a-hist .hist td{padding:2px 3px;font-size:10px;white-space:nowrap}
   .fit .a-hist h2{flex-wrap:nowrap;align-items:center;gap:6px;white-space:nowrap;font-size:11.5px;letter-spacing:0}
   .fit .a-hist h2 button,.fit .a-hist h2 select{padding:1px 6px;font-size:11px}
