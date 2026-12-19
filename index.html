@@ -236,8 +236,8 @@ const oiStreak=(a,i)=>{const x=oiSide(a,i);if(!x||x.s==="NONE")return 0;let n=1;
 const trendEnt=(side,r,q)=>{if(!q||!ok(r.apcr))return"WAIT";
 if(side==="PUT"&&r.apcr<1&&q.s===0)return"Entry for bullish";
 if(side==="CALL"&&r.apcr>0.90&&q.s===0)return"Entry for bearish";return"WAIT"};
-// PUT / CALL kitni baar aaya + unka amount (latest din ke bars), jo zyada wo color fill + HIGH
-function cntBox(a){const c={PUT:{n:0,v:0},CALL:{n:0,v:0}};
+// PUT / CALL kitni baar aaya + unka amount (history me jo din select hai uske bars), jo zyada wo color fill + HIGH
+function cntBox(a,cur){const c={PUT:{n:0,v:0},CALL:{n:0,v:0}};
 a.forEach((r,i)=>{const o=oiSide(a,i);if(o&&o.s!=="NONE"){c[o.s].n++;c[o.s].v+=o.v}});
 const P=c.PUT,C=c.CALL,
 cell=(v,o,col,fg,txt)=>`<td style="${v===null?"":v?"background:"+col+";color:"+fg+";":"color:var(--mut);"}font-weight:700">${txt}${v===null?"":"<br><small>"+(v?"HIGH":"LOW")+"</small>"}</td>`,
@@ -246,7 +246,7 @@ $("cntB").innerHTML=`<table class="cnt"><tr><th></th><th>Count</th><th>Amount</t
 <tr><td style="color:#ff1744"><b>PUT</b></td>${cell(hn,P,"#ff1744","#fff",P.n)}${cell(hv,P,"#ff1744","#fff",cmp(P.v))}</tr>
 <tr><td style="color:#39ff14"><b>CALL</b></td>${cell(hn===null?null:!hn,C,"#39ff14","#000",C.n)}${cell(hv===null?null:!hv,C,"#39ff14","#000",cmp(C.v))}</tr>
 <tr><td><b>Total</b></td><td><b>${P.n+C.n}</b></td><td><b>${cmp(P.v+C.v)}</b></td></tr></table>`;
-$("cntT").textContent=a.length?a[a.length-1].d.slice(0,6):""}
+$("cntT").textContent=cur==="ALL"?"All days":(cur||"")}
 const dayLab=r=>{const b=bs(r);return b>=BULL?"BULL":b<=BEAR?"BEAR":"RANGE"},sc=v=>(v>0?"+":"")+cmp(v);
 function sig(a,i){if(i<LB)return null;const c=a[i],p=a[i-LB];
 if(![c.ceOC,c.peOC,p.ceOC,p.peOC,c.ceOI,p.ceOI,c.peOI,p.peOI,c.spot,p.spot].every(ok)||!(c.spot>0)||!(p.spot>0))return null;
@@ -294,7 +294,7 @@ const sup=n.filter(r=>r.k<=sp).sort((x,y)=>y.peOI-x.peOI)[0],res=n.filter(r=>r.k
 $("lvR").textContent=res?res.k:"--";$("lvRd").textContent=res?"("+Math.round(res.k-sp)+" pts upar | CE OI "+cmp(res.ceOI)+")":"";
 $("lvS").textContent=sup?sup.k:"--";$("lvSd").textContent=sup?"("+Math.round(sp-sup.k)+" pts neeche | PE OI "+cmp(sup.peOI)+")":"";
 const r2=n.filter(r=>r.k>sp).sort((x,y)=>y.ceOI-x.ceOI)[1],s2=n.filter(r=>r.k<=sp).sort((x,y)=>y.peOI-x.peOI)[1];
-$("lvR2").textContent=r2?r2.k:"--";$("lvS2").textContent=s2?s2.k:"--";cardX(a);cntBox(a);
+$("lvR2").textContent=r2?r2.k:"--";$("lvS2").textContent=s2?s2.k:"--";cardX(a);
 const L=a.length?a[a.length-1]:{ceOC:D.t.ceOC,peOC:D.t.peOC},b=bs(L),bi=b<=BEAR?-1:b>=BULL?1:0,ps=(1+b)*50,nt=(L.ceOC<0?" | call UNWINDING":"")+(L.peOC<0?" | put UNWINDING":"");
 const gl=bi<0?"Bearish":bi>0?"Bullish":"Neutral",gc=bi<0?"#ff1744":bi>0?"#39ff14":"#ffb300";
 $("dbp").textContent=gl;$("dbp").style.color=gc;$("dbp").style.borderColor=gc;
@@ -406,7 +406,7 @@ o.push(s?{...s,L0:L,lab:st,ix:sk,tm:st==="WAIT"?null:day[sk].t.slice(0,5),en:st=
 if(cur){close(cur,day.length-1);cur.act=true}i=j}return o}
 function renderHist(){const{dates,latest,cur,a}=dayRows();if(!a.length){$("hnote").textContent=DG?"HISTORY sheet se "+DG.tot+" rows aayi, ΔOI wali "+DG.use+". Agar ΔOI wali 0 hai to sheet ke L, M, N columns (CALL ΔOI $, PUT ΔOI $, ATM) khali hain: api.gs ke 3 edits check karo, phir 5-10 min ruko.":"History khali hai.";return}
 $("dsel").innerHTML=dates.slice().reverse().map((d,i)=>`<option value="${d}">${d}${i?"":" (Latest)"}</option>`).join("")+'<option value="ALL">All days</option>';$("dsel").value=cur;
-const sg=sigs(a),lab=a.map(r=>r.t.slice(0,5)),dc=sg.map(s=>s?SC[s.lab][0]:"#777");tlog(a,sg);
+const sg=sigs(a),lab=a.map(r=>r.t.slice(0,5)),dc=sg.map(s=>s?SC[s.lab][0]:"#777");tlog(a,sg);cntBox(a,cur);
 lc($("spC"),lab,[{v:a.map(r=>r.spot>0?r.spot:null),c:"#ffd54f"}],dc);
 lc($("oiC"),lab,[{v:a.map(r=>r.ceOI),c:"#3d8bff"},{v:a.map(r=>r.peOI),c:"#ff4d94"}]);
 const l=a[a.length-1];$("spInfo").textContent="Open "+(a.find(r=>r.spot>0)||{spot:0}).spot.toFixed(2)+" \u2192 Abhi "+(+l.spot).toFixed(2);
