@@ -47,6 +47,7 @@ svg{width:100%;height:auto;display:block}.sc{overflow-x:auto}.mini{display:grid;
 .mvb{display:inline-block;padding:1px 7px;border-radius:8px;font-weight:700;color:#000;margin-right:4px}
 .mvb.pt{background:#ff1744;color:#fff}.mvb.ca{background:#39ff14}
 .mvb.cont{background:#b388ff;color:#000;box-shadow:0 0 8px #b388ff;border:1px solid #fff}
+.cnt{width:100%;font-size:12px;border-collapse:collapse}.cnt th,.cnt td{text-align:center;padding:4px 5px;border:1px solid #1a2336;position:static;white-space:nowrap}.cnt th{background:#14204a;color:var(--gd)}.cnt small{font-size:9.5px;letter-spacing:1px}
 .tre{font-weight:700}.tre.bu{color:#39ff14}.tre.be{color:#ff1744}.hist{font-size:10px}.hist th,.hist td{padding:3px 3px;text-align:right}.hist td:first-child,.hist th:first-child{text-align:left}.dt{display:none}.dt.x{display:table-row}.dt td{text-align:left!important;color:var(--mut);background:#151d30;line-height:1.6}.hist td{line-height:1.3}.hist tr[onclick]{cursor:pointer}.hist .s{padding:0 5px;font-size:9.5px}table{border-collapse:collapse;width:100%;font-size:11.5px}
 th,td{padding:4px 7px;text-align:right;white-space:nowrap;border-bottom:1px solid #1a2336}
 th{position:sticky;top:0;background:#14204a;color:var(--y)}td:nth-child(-n+4),th:nth-child(-n+4){text-align:center}
@@ -84,7 +85,7 @@ th{color:var(--gd)}
 .tab.on{background:rgba(255,179,0,.10);box-shadow:0 0 12px rgba(255,179,0,.5),inset 0 0 0 1px var(--gd)}
 .hr{gap:12px}.hr .chip{font-weight:700}
 .ib2{width:34px;height:34px;border-radius:50%;padding:0;font-size:15px;line-height:1}.ib2.on{border-color:var(--g);color:var(--g)}
-@media(min-width:1001px){.g4{grid-template-columns:1.15fr 1fr 1fr 1.2fr}}
+@media(min-width:1001px){.g4{grid-template-columns:1.15fr .9fr 1fr 1fr 1.2fr}}
 .tp .box{padding:10px 16px}.brow{display:flex;align-items:center;justify-content:center;gap:14px}.dico{font-size:38px}
 .qt{margin-top:6px;font-style:italic;font-size:12px;color:var(--gd)}
 .lr{display:flex;justify-content:space-between;padding:6px 2px;border-bottom:1px solid #1a2336;font-size:13px}.lr b{font-size:13px}
@@ -116,6 +117,8 @@ th{color:var(--gd)}
 <div class="panel tp p-g" id="§-tp"><h2><span>&#127919; Final Trade Decision</span><span class="m" id="§-tpT"></span></h2>
 <div class="box" id="§-tpBox"><div class="brow"><span class="dico" id="§-dic">&#9201;</span><div class="big" id="§-tpSig">--</div></div><div class="m" id="§-tpSc"></div><div class="qt" id="§-tpQ"></div></div>
 <table id="§-lvl" class="lt"></table><div id="§-wr" class="note"></div></div>
+
+<div class="panel p-y" id="§-cntP"><h2><span>&#128290; OI Move Count</span><span class="m" id="§-cntT"></span></h2><div id="§-cntB"></div></div>
 
 <div class="panel p-b"><h2><span>&#128246; Signal Breakdown</span></h2><div id="§-tpRows"></div></div>
 
@@ -233,6 +236,17 @@ const oiStreak=(a,i)=>{const x=oiSide(a,i);if(!x||x.s==="NONE")return 0;let n=1;
 const trendEnt=(side,r,q)=>{if(!q||!ok(r.apcr))return"WAIT";
 if(side==="PUT"&&r.apcr<1&&q.s===0)return"Entry for bullish";
 if(side==="CALL"&&r.apcr>0.90&&q.s===0)return"Entry for bearish";return"WAIT"};
+// PUT / CALL kitni baar aaya + unka amount (latest din ke bars), jo zyada wo color fill + HIGH
+function cntBox(a){const c={PUT:{n:0,v:0},CALL:{n:0,v:0}};
+a.forEach((r,i)=>{const o=oiSide(a,i);if(o&&o.s!=="NONE"){c[o.s].n++;c[o.s].v+=o.v}});
+const P=c.PUT,C=c.CALL,
+cell=(v,o,col,fg,txt)=>`<td style="${v===null?"":v?"background:"+col+";color:"+fg+";":"color:var(--mut);"}font-weight:700">${txt}${v===null?"":"<br><small>"+(v?"HIGH":"LOW")+"</small>"}</td>`,
+hn=P.n===C.n?null:P.n>C.n,hv=P.v===C.v?null:P.v>C.v;
+$("cntB").innerHTML=`<table class="cnt"><tr><th></th><th>Count</th><th>Amount</th></tr>
+<tr><td style="color:#ff1744"><b>PUT</b></td>${cell(hn,P,"#ff1744","#fff",P.n)}${cell(hv,P,"#ff1744","#fff",cmp(P.v))}</tr>
+<tr><td style="color:#39ff14"><b>CALL</b></td>${cell(hn===null?null:!hn,C,"#39ff14","#000",C.n)}${cell(hv===null?null:!hv,C,"#39ff14","#000",cmp(C.v))}</tr>
+<tr><td><b>Total</b></td><td><b>${P.n+C.n}</b></td><td><b>${cmp(P.v+C.v)}</b></td></tr></table>`;
+$("cntT").textContent=a.length?a[a.length-1].d.slice(0,6):""}
 const dayLab=r=>{const b=bs(r);return b>=BULL?"BULL":b<=BEAR?"BEAR":"RANGE"},sc=v=>(v>0?"+":"")+cmp(v);
 function sig(a,i){if(i<LB)return null;const c=a[i],p=a[i-LB];
 if(![c.ceOC,c.peOC,p.ceOC,p.peOC,c.ceOI,p.ceOI,c.peOI,p.peOI,c.spot,p.spot].every(ok)||!(c.spot>0)||!(p.spot>0))return null;
@@ -280,7 +294,7 @@ const sup=n.filter(r=>r.k<=sp).sort((x,y)=>y.peOI-x.peOI)[0],res=n.filter(r=>r.k
 $("lvR").textContent=res?res.k:"--";$("lvRd").textContent=res?"("+Math.round(res.k-sp)+" pts upar | CE OI "+cmp(res.ceOI)+")":"";
 $("lvS").textContent=sup?sup.k:"--";$("lvSd").textContent=sup?"("+Math.round(sp-sup.k)+" pts neeche | PE OI "+cmp(sup.peOI)+")":"";
 const r2=n.filter(r=>r.k>sp).sort((x,y)=>y.ceOI-x.ceOI)[1],s2=n.filter(r=>r.k<=sp).sort((x,y)=>y.peOI-x.peOI)[1];
-$("lvR2").textContent=r2?r2.k:"--";$("lvS2").textContent=s2?s2.k:"--";cardX(a);
+$("lvR2").textContent=r2?r2.k:"--";$("lvS2").textContent=s2?s2.k:"--";cardX(a);cntBox(a);
 const L=a.length?a[a.length-1]:{ceOC:D.t.ceOC,peOC:D.t.peOC},b=bs(L),bi=b<=BEAR?-1:b>=BULL?1:0,ps=(1+b)*50,nt=(L.ceOC<0?" | call UNWINDING":"")+(L.peOC<0?" | put UNWINDING":"");
 const gl=bi<0?"Bearish":bi>0?"Bullish":"Neutral",gc=bi<0?"#ff1744":bi>0?"#39ff14":"#ffb300";
 $("dbp").textContent=gl;$("dbp").style.color=gc;$("dbp").style.borderColor=gc;
@@ -471,7 +485,7 @@ if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch((
   .fit .panel{margin:0;padding:6px 10px;min-width:0;min-height:0;overflow:hidden;display:flex;flex-direction:column;background:linear-gradient(160deg,#0a1634,#02081a)}
   .fit .panel h2{margin:0 0 4px;flex:none;font-size:12.5px}
 
-  .fit .g4{grid-area:1/1/2/-1;min-height:0;gap:6px;grid-template-columns:1.7fr .85fr .95fr 1.1fr;grid-template-rows:minmax(0,1fr)}
+  .fit .g4{grid-area:1/1/2/-1;min-height:0;gap:6px;grid-template-columns:1.6fr .9fr .8fr .9fr 1fr;grid-template-rows:minmax(0,1fr)}
   .fit .a-tp{display:grid;grid-template-columns:1.15fr 1fr;grid-template-rows:auto minmax(0,1fr);column-gap:8px;background:linear-gradient(150deg,#2b1d00,#060a18 55%,#1d1400);border:2px solid var(--gd)!important}
   .fit .a-tp h2{grid-column:1/-1}
   .fit .tp .box{margin:0;padding:4px;align-self:stretch;display:flex;flex-direction:column;justify-content:center}
